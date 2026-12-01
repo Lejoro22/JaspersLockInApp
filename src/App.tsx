@@ -31,6 +31,7 @@ function useAppearance() {
     root.dataset.reduceMotion = String(s.reduceMotion);
     // Oberflächengröße: CSS-zoom auf body (alle Größen sind in px angegeben)
     document.body.style.zoom = s.uiScale === 100 ? '' : String(s.uiScale / 100);
+    root.style.setProperty('--zoom', String(s.uiScale / 100));
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f5f3ef' : '#0e0e10');
   }, [s.theme, s.reduceMotion, s.uiScale, prefersLight]);
 }

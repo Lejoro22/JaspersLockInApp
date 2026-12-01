@@ -26,6 +26,23 @@ export interface Goal extends BaseRecord {
   icon: GoalIcon;
   order: number;
   completedAt: ISO | null;
+  /** Ordner/Kategorie (null = ohne Ordner) */
+  folderId?: ID | null;
+  /** Wochenziel in Stunden für dieses Ziel (null = keins) */
+  weeklyTargetHours?: number | null;
+  /** Stundenziel im Rückblick/auf der Kachel anzeigen */
+  showTarget?: boolean;
+}
+
+/** Ordner, um Ziele zu gruppieren (z. B. "Sport", "Projekte") */
+export interface GoalFolder extends BaseRecord {
+  name: string;
+  order: number;
+  /** Wochenziel in Stunden für alle Ziele im Ordner zusammen (null = keins) */
+  weeklyTargetHours: number | null;
+  showTarget: boolean;
+  /** im Ziele-Bereich eingeklappt */
+  collapsed?: boolean;
 }
 
 export interface Task extends BaseRecord {
@@ -87,6 +104,7 @@ export interface Settings {
 
 export interface DataState {
   goals: Goal[];
+  folders: GoalFolder[];
   tasks: Task[];
   recurrences: Recurrence[];
   timeEntries: TimeEntry[];

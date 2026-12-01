@@ -81,9 +81,10 @@ a {
 
 /* Typografie */
 .page-title {
-  font-size: 31px;
-  font-weight: 400;
-  letter-spacing: -0.014em;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 350;
+  letter-spacing: -0.012em;
   margin: 0;
   line-height: 1.2;
 }

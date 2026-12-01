@@ -89,9 +89,8 @@
 
 .cal-scroll {
   overflow-y: auto;
-  overscroll-behavior: contain;
   /* Höhe = Fenster minus Kopfleiste, Seitenkopf und Hinweis */
-  height: calc(100dvh - var(--header-h) - 168px);
+  height: calc(var(--app-h) - var(--header-h) - 168px);
   min-height: 360px;
 }
 .cal-body {
@@ -311,7 +310,7 @@
     --gutter: 44px;
   }
   .cal-scroll {
-    height: calc(100dvh - var(--header-h) - 290px);
+    height: calc(var(--app-h) - var(--header-h) - 290px);
     min-height: 300px;
   }
   .cal-hint {

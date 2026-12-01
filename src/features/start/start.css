@@ -10,6 +10,34 @@
   flex-wrap: wrap;
   margin-bottom: 28px;
 }
+/* Persönliche Begrüßung (groß, Serifenschrift) + Datum klein darunter */
+.start-hello {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: start-hello-in calc(var(--dur) * 3) var(--ease) both;
+}
+.start-greeting {
+  font-family: var(--font-display);
+  font-size: 37px;
+  font-weight: 350;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+  margin: 0;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.start-date {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+@keyframes start-hello-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
 .start-head-stats {
   display: flex;
   align-items: center;
@@ -209,6 +237,9 @@
     flex-direction: column;
     gap: 12px;
     margin-bottom: 22px;
+  }
+  .start-greeting {
+    font-size: 29px;
   }
 }
 
@@ -495,8 +526,14 @@
 .add-task.compact .add-task-plus {
   left: 9px;
 }
-/* in schmalen Plan-Spalten erscheint der Umschalter erst beim Hover/Fokus */
+.add-task.compact.focused .add-task-input {
+  padding-right: 58px;
+}
+/* in schmalen Plan-Spalten erscheint der Umschalter erst beim Hover/Fokus –
+   absolut positioniert, damit der Platzhalter die volle Breite bekommt */
 .add-task.compact .add-task-pos {
+  position: absolute;
+  right: 0;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur) var(--ease);
@@ -514,6 +551,9 @@
   .add-task.compact .add-task-pos {
     opacity: 1;
     pointer-events: auto;
+  }
+  .add-task.compact .add-task-input {
+    padding-right: 58px;
   }
 }
 .add-task-menu .menu-item.hl {
@@ -815,14 +855,13 @@
   height: 28px;
 }
 .tl-scroll {
-  height: calc(100vh - var(--header-h) - 150px);
+  height: calc(var(--app-h) - var(--header-h) - 150px);
   min-height: 320px;
   max-height: 760px;
   overflow-y: auto;
   border-radius: var(--r-lg);
   border: 1px solid var(--line);
   background: var(--surface);
-  overscroll-behavior: contain;
 }
 .tl-grid {
   position: relative;
@@ -976,4 +1015,74 @@
 /* Während der Wiederholen-Dialog offen ist, liegt das Popover unter dessen Abdunklung */
 .floating.task-pop.under {
   z-index: 90;
+}
+
+/* ---------- "Als erledigt nachtragen" ---------- */
+.task-pop-retro {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin-top: 8px;
+  padding: 0 10px;
+  border-radius: var(--r-md);
+  border: 1px dashed var(--line-strong);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  text-align: left;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.task-pop-retro:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+.task-pop-retro.primary > svg:first-child {
+  color: var(--accent);
+}
+.task-pop-retro.primary:hover {
+  border-color: var(--accent-line);
+  background: var(--accent-dim);
+}
+.task-pop-retro > svg:last-child {
+  color: var(--ink-4);
+}
+.retro-task {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.retro-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.retro-fields label {
+  min-width: 0;
+}
+.retro-fields .input {
+  width: 100%;
+  padding: 0 10px;
+}
+.retro-dur {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.retro-dur .tabular {
+  color: var(--ink);
+  font-weight: 500;
+  margin-left: 4px;
+}
+.retro-error {
+  font-size: 12px;
+  color: var(--neg);
+}
+@media (max-width: 480px) {
+  .retro-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+  .retro-field-date {
+    grid-column: 1 / -1;
+  }
 }

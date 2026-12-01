@@ -185,6 +185,52 @@
   min-height: 120px;
 }
 
+/* Alles erledigt: großer Spruch mittig, sanft eingeblendet */
+.focus-done {
+  min-height: calc(var(--app-h) - var(--header-h) - 220px);
+  justify-content: center;
+  padding-top: 0;
+  gap: 0;
+}
+.focus-done-line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 5.2vw, 56px);
+  font-weight: 350;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+  max-width: 16ch;
+  animation: focus-done-in calc(var(--dur) * 5) var(--ease) both;
+}
+.focus-done-sub {
+  margin: 18px 0 0;
+  font-size: 13px;
+  color: var(--ink-3);
+  animation: focus-done-in calc(var(--dur) * 5) var(--ease) calc(var(--dur) * 1.5) both;
+}
+.focus-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 26px;
+  animation: focus-done-in calc(var(--dur) * 5) var(--ease) calc(var(--dur) * 2.5) both;
+}
+.focus-done-actions .btn {
+  color: var(--ink-3);
+}
+.focus-done-actions .btn:hover {
+  color: var(--ink);
+}
+@keyframes focus-done-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 @keyframes focus-pulse {
   50% {
     opacity: 0.35;

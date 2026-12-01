@@ -40,3 +40,8 @@ export const useRecurrences = () => {
 };
 
 export const useSettings = () => useStore(useShallow((s) => s.settings));
+
+export const useFolders = () => {
+  const folders = useStore((s) => s.folders);
+  return useMemo(() => folders.filter((f) => !f.deleted).sort((a, b) => a.order - b.order), [folders]);
+};

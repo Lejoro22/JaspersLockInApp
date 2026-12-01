@@ -18,6 +18,7 @@ export const onSaveState = (fn: (saving: boolean) => void) => {
 
 export const pickData = (s: DataState): DataState => ({
   goals: s.goals,
+  folders: s.folders,
   tasks: s.tasks,
   recurrences: s.recurrences,
   timeEntries: s.timeEntries,
@@ -37,6 +38,7 @@ export async function initPersistence() {
   useStore.subscribe((s, prev) => {
     if (
       s.goals === prev.goals &&
+      s.folders === prev.folders &&
       s.tasks === prev.tasks &&
       s.recurrences === prev.recurrences &&
       s.timeEntries === prev.timeEntries &&

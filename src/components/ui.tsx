@@ -6,12 +6,12 @@ import type { Goal, GoalIcon } from '../lib/types';
 import { OTHER_COLOR } from '../store/store';
 import './ui.css';
 
-/** Logo: dünner Ring mit goldenem Fortschrittsbogen */
+/** Logo: minimalistischer Berg (= Quest/Ziel) mit goldenem Gipfelpunkt */
 export function Logo({ size = 22 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      <circle cx="20" cy="20" r="14" fill="none" stroke="var(--ink)" strokeOpacity=".45" strokeWidth="2.4" />
-      <path d="M20 6 A14 14 0 0 1 34 20" fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" />
+      <path d="M5 31 L17 13 L24 23 L28 18 L35 31" fill="none" stroke="var(--ink)" strokeOpacity=".7" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx="17" cy="6.5" r="3" fill="var(--accent)" />
     </svg>
   );
 }

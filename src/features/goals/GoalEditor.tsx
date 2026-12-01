@@ -2,14 +2,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
-import { Dialog, Floating, GoalIconView, SavedIndicator, Segmented } from '../../components/ui';
+import { Dialog, Floating, GoalIconView, SavedIndicator, Segmented, Toggle } from '../../components/ui';
 import { RichText, richTextExpanded } from '../../components/RichText';
 import { DEFAULT_GOAL_COLOR, GOAL_COLORS, useStore } from '../../store/store';
-import { useGoal } from '../../store/selectors';
+import { useFolders, useGoal } from '../../store/selectors';
 import { useUI } from '../../store/ui';
-import type { Goal, GoalIcon, SymbolName } from '../../lib/types';
+import type { Goal, GoalIcon, ID, SymbolName } from '../../lib/types';
 import { useGoalsUI } from './goalsUI';
 import { CelebrationBanner } from './CelebrationBanner';
+import { HoursInput } from './HoursInput';
 import './goals.css';
 import './goalEditor.css';
 
@@ -37,8 +38,21 @@ interface Draft {
   description: string;
   color: string;
   icon: GoalIcon;
+  folderId: ID | null;
+  showTarget: boolean;
+  weeklyTargetHours: number | null;
 }
-const emptyDraft = (): Draft => ({ title: '', description: '', color: DEFAULT_GOAL_COLOR, icon: { kind: 'symbol', value: 'target' } });
+const emptyDraft = (folderId: ID | null): Draft => ({
+  title: '',
+  description: '',
+  color: DEFAULT_GOAL_COLOR,
+  icon: { kind: 'symbol', value: 'target' },
+  folderId,
+  showTarget: false,
+  weeklyTargetHours: null,
+});
+/** Vorschlag, wenn man das Stundenziel zum ersten Mal einschaltet */
+const DEFAULT_TARGET_H = 5;
 
 export function GoalEditor() {
   const mode = useUI((s) => s.goalEditor);
@@ -70,8 +84,21 @@ function GoalEditorDialog({ goal, onClose }: { goal: Goal | null; onClose: () =>
 
   // Neu-Modus: lokaler Entwurf; Bearbeiten-Modus: jede Änderung sofort speichern (Autosave)
   const [draft, setDraft] = useState<Draft>(() =>
-    goal ? { title: goal.title, description: goal.description, color: goal.color, icon: goal.icon } : emptyDraft(),
+    goal
+      ? {
+          title: goal.title,
+          description: goal.description,
+          color: goal.color,
+          icon: goal.icon,
+          folderId: goal.folderId ?? null,
+          showTarget: !!goal.showTarget,
+          weeklyTargetHours: goal.weeklyTargetHours ?? null,
+        }
+      : // "Neues Ziel" aus einem Ordner heraus → Ordner vorbelegen
+        emptyDraft(useGoalsUI.getState().pendingFolderId),
   );
+  // Vorbelegung nur einmal verwenden
+  useEffect(() => useGoalsUI.getState().setPendingFolder(null), []);
   const [saved, setSaved] = useState(false);
   const change = (patch: Partial<Draft>) => {
     setDraft((d) => ({ ...d, ...patch }));
@@ -124,7 +151,8 @@ function GoalEditorDialog({ goal, onClose }: { goal: Goal | null; onClose: () =>
 
   // Esc/Hintergrund-Klick: nicht schließen, solange ein Popover oder der große Editor offen ist
   const safeClose = () => {
-    if (document.querySelector('.floating') || richTextExpanded()) return;
+    // …oder gerade ein neuer Ordner benannt wird (Esc schließt dann nur diese Eingabe)
+    if (document.querySelector('.floating') || document.querySelector('.ged-folder-new') || richTextExpanded()) return;
     onClose();
   };
 
@@ -197,6 +225,28 @@ function GoalEditorDialog({ goal, onClose }: { goal: Goal | null; onClose: () =>
             {draft.icon.kind === 'symbol' ? SYMBOLS.find((s) => s.value === draft.icon.value)?.label : 'Emoji'}
             <Icon name="chevronDown" size={13} className="ged-symbol-chev" />
           </button>
+
+          <div className="field-label ged-side-label">Ordner</div>
+          <FolderSelect value={draft.folderId} onChange={(folderId) => change({ folderId })} />
+
+          <div className="field-label ged-side-label">Stundenziel</div>
+          <label className="ged-target-row">
+            <span>Wochenziel anzeigen</span>
+            <Toggle
+              checked={draft.showTarget}
+              label="Wochenziel anzeigen"
+              onChange={(v) => change({ showTarget: v, weeklyTargetHours: draft.weeklyTargetHours ?? (v ? DEFAULT_TARGET_H : null) })}
+            />
+          </label>
+          <div className={`ged-target-hours${draft.showTarget ? '' : ' is-off'}`}>
+            <HoursInput
+              value={draft.weeklyTargetHours ?? DEFAULT_TARGET_H}
+              disabled={!draft.showTarget}
+              onChange={(weeklyTargetHours) => change({ weeklyTargetHours })}
+            />
+            <span className="ged-target-unit">h pro Woche</span>
+          </div>
+          <p className="ged-target-hint">Für Dinge wie Gym einfach aus lassen – dann zählt nur die Zeit.</p>
         </aside>
       </div>
 
@@ -356,6 +406,79 @@ function IconPicker({ value, color, onChange }: { value: GoalIcon; color: string
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+/** Ordner-Auswahl: natives Select (gut auf dem Handy) + "Neuer Ordner …" als Inline-Eingabe */
+function FolderSelect({ value, onChange }: { value: ID | null; onChange: (id: ID | null) => void }) {
+  const folders = useFolders();
+  const [creating, setCreating] = useState(false);
+  const [name, setName] = useState('');
+  // Esc bricht ab – ein evtl. folgendes onBlur darf dann nichts mehr anlegen
+  const cancelled = useRef(false);
+  // gelöschter Ordner zählt als "Ohne Ordner"
+  const current = value && folders.some((f) => f.id === value) ? value : '';
+
+  const create = () => {
+    const n = name.trim();
+    if (n && !cancelled.current) onChange(useStore.getState().addFolder(n));
+    setCreating(false);
+    setName('');
+  };
+
+  if (creating)
+    return (
+      <div className="ged-folder-new">
+        <input
+          className="input"
+          autoFocus
+          placeholder="Name des Ordners"
+          value={name}
+          maxLength={60}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              e.stopPropagation();
+              create();
+            }
+            if (e.key === 'Escape') {
+              // nur die Eingabe schließen, nicht den ganzen Dialog (siehe safeClose)
+              cancelled.current = true;
+              setName('');
+              setCreating(false);
+            }
+          }}
+          onBlur={create}
+          aria-label="Name des neuen Ordners"
+        />
+      </div>
+    );
+
+  return (
+    <div className="ged-folder">
+      <Icon name="folder" size={14} className="ged-folder-icon" />
+      <select
+        className="ged-folder-select"
+        value={current}
+        onChange={(e) => {
+          if (e.target.value === '__new') {
+            cancelled.current = false;
+            setCreating(true);
+          } else onChange(e.target.value || null);
+        }}
+        aria-label="Ordner"
+      >
+        <option value="">Ohne Ordner</option>
+        {folders.map((f) => (
+          <option key={f.id} value={f.id}>
+            {f.name}
+          </option>
+        ))}
+        <option value="__new">＋ Neuer Ordner …</option>
+      </select>
+      <Icon name="chevronDown" size={13} className="ged-symbol-chev" />
     </div>
   );
 }

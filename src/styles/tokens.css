@@ -86,9 +86,15 @@
   --r-xl: 16px;
   --header-h: 55px;
   --font: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Display-Schrift für große Seitentitel und Begrüßung (Serifenschrift = wärmer, persönlicher) */
+  --font-display: 'Newsreader Variable', Newsreader, ui-serif, Georgia, 'Times New Roman', serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --dur: 160ms;
+  /* Sichtbare Fensterhöhe. Bei Oberflächengröße ≠ 100 % ist body gezoomt und würde
+     100dvh mitvergrößern – deshalb durch den Zoom teilen (--zoom setzt App.tsx). */
+  --zoom: 1;
+  --app-h: calc(100dvh / var(--zoom));
 }
 
 :root[data-reduce-motion='true'] {

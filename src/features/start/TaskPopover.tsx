@@ -12,6 +12,7 @@ import { entryDurationMs, sumAll } from '../../lib/stats';
 import { useNow } from '../../lib/hooks';
 import { intervalLabel } from './taskUtils';
 import { RecurrenceDialog } from './RecurrenceDialog';
+import { RetroCompleteDialog } from './RetroCompleteDialog';
 
 export function TaskPopover({ task, anchor, onClose }: { task: Task; anchor: HTMLElement | null; onClose: () => void }) {
   const goals = useActiveGoals();
@@ -28,6 +29,7 @@ export function TaskPopover({ task, anchor, onClose }: { task: Task; anchor: HTM
 
   const [title, setTitle] = useState(task.title);
   const [recOpen, setRecOpen] = useState(false);
+  const [retroOpen, setRetroOpen] = useState(false);
   const dateRef = useRef<HTMLInputElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
   const { updateTask, moveTask, deleteTask, deleteEntry, updateEntry } = useStore.getState();
@@ -56,7 +58,7 @@ export function TaskPopover({ task, anchor, onClose }: { task: Task; anchor: HTM
   };
 
   return (
-    <Floating anchor={anchor} open onClose={onClose} placement="right-start" width={300} className={recOpen ? "task-pop under" : "task-pop"}>
+    <Floating anchor={anchor} open onClose={onClose} placement="right-start" width={300} className={recOpen || retroOpen ? 'task-pop under' : 'task-pop'}>
       <div className="task-pop-body" onKeyDown={(e) => e.stopPropagation()}>
         <input
           ref={titleRef}
@@ -120,6 +122,12 @@ export function TaskPopover({ task, anchor, onClose }: { task: Task; anchor: HTM
           <div className="task-pop-total">
             <span className="tabular">{formatHours(total, settings.hourFormat)}</span> insgesamt
           </div>
+          {/* Nachträglich: offene Aufgabe als erledigt mit Uhrzeit eintragen, erledigte nur Zeit ergänzen */}
+          <button type="button" className={`task-pop-retro${task.doneAt ? '' : ' primary'}`} onClick={() => setRetroOpen(true)}>
+            <Icon name={task.doneAt ? 'clock' : 'check'} size={14} strokeWidth={task.doneAt ? undefined : 2} />
+            <span className="grow">{task.doneAt ? 'Zeit nachtragen' : 'Als erledigt nachtragen'}</span>
+            <Icon name="chevronRight" size={14} />
+          </button>
           {entries.length > 0 && (
             <ul className="task-pop-entries">
               {entries.slice(0, 30).map((e) => (
@@ -166,6 +174,12 @@ export function TaskPopover({ task, anchor, onClose }: { task: Task; anchor: HTM
         </div>
       </div>
       <RecurrenceDialog task={task} recurrence={recurrence} open={recOpen} onClose={() => setRecOpen(false)} />
+      <RetroCompleteDialog
+        task={task}
+        open={retroOpen}
+        onClose={() => setRetroOpen(false)}
+        onDone={task.doneAt ? undefined : onClose}
+      />
     </Floating>
   );
 }

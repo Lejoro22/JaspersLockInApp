@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
-import { Chip, Empty, Floating, GoalDot, Kbd, MenuItem } from '../../components/ui';
+import { Chip, Floating, GoalDot, Kbd, MenuItem } from '../../components/ui';
 import { RichText, richTextExpanded } from '../../components/RichText';
 import { useEntries, useGoals, useRunningEntry, useTasks } from '../../store/selectors';
 import { useStore } from '../../store/store';
@@ -10,6 +10,7 @@ import { useUI } from '../../store/ui';
 import { sumDay } from '../../lib/stats';
 import { todayKey } from '../../lib/date';
 import { formatTimer } from '../../lib/format';
+import { focusDoneLine } from '../../lib/greetings';
 import { isTyping, modKey, useNow } from '../../lib/hooks';
 import type { Goal, Task } from '../../lib/types';
 import './focus.css';
@@ -131,14 +132,7 @@ export function FocusPage() {
       </div>
 
       {!task ? (
-        <div className="focus-center">
-          <Empty icon="focus" title="Keine offene Aufgabe für heute">
-            Lege auf der Startseite eine Aufgabe an – dann kannst du dich hier voll darauf konzentrieren.
-          </Empty>
-          <button type="button" className="btn" onClick={() => navigate('/')}>
-            Zur Startseite
-          </button>
-        </div>
+        <FocusDone hadTasks={tasks.some((t) => t.date === today)} />
       ) : (
         <div className="focus-center">
           <div className="focus-meta">
@@ -182,6 +176,35 @@ export function FocusPage() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Leerer Fokus: großer motivierender Spruch statt nüchterner Leer-Meldung */
+function FocusDone({ hadTasks }: { hadTasks: boolean }) {
+  const navigate = useNavigate();
+  const entries = useEntries();
+  // Seed pro Besuch: der Spruch rotiert zwischen Besuchen, springt aber nicht beim Rendern
+  const [seed] = useState(() => String(Math.random()));
+  const goalMs = sumDay(entries, todayKey(), { goalOnly: true, nowMs: Date.now() });
+  const line = hadTasks ? focusDoneLine(goalMs, seed) : 'Bereit, wenn du es bist.';
+  const newTask = () => {
+    navigate('/');
+    // Startseite muss erst gemountet sein, sonst verpasst sie das Signal
+    setTimeout(() => useUI.getState().requestNewTask(), 50);
+  };
+  return (
+    <div className="focus-center focus-done">
+      <h1 className="focus-done-line">{line}</h1>
+      <p className="focus-done-sub">{hadTasks ? 'Keine offenen Aufgaben mehr für heute' : 'Noch keine Aufgabe für heute'}</p>
+      <div className="focus-done-actions">
+        <button type="button" className="btn btn-ghost" onClick={newTask}>
+          <Icon name="plus" size={14} /> Neue Aufgabe
+        </button>
+        <button type="button" className="btn btn-ghost" onClick={() => navigate('/plan')}>
+          <Icon name="calendar" size={14} /> Aufgabe für morgen planen
+        </button>
+      </div>
     </div>
   );
 }

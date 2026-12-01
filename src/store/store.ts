@@ -6,6 +6,7 @@ import type {
   DataState,
   DateKey,
   Goal,
+  GoalFolder,
   ID,
   InsertPosition,
   Recurrence,
@@ -51,6 +52,7 @@ export const defaultSettings = (): Settings => ({
 
 export const emptyData = (): DataState => ({
   goals: [],
+  folders: [],
   tasks: [],
   recurrences: [],
   timeEntries: [],
@@ -82,6 +84,13 @@ export interface Store extends DataState {
   reopenGoal: (id: ID) => void;
   reorderGoals: (orderedIds: ID[]) => void;
 
+  // Ordner
+  addFolder: (name: string) => ID;
+  updateFolder: (id: ID, patch: Partial<GoalFolder>) => void;
+  /** Löscht den Ordner; Ziele darin bleiben erhalten (ohne Ordner) */
+  deleteFolder: (id: ID) => void;
+  reorderFolders: (orderedIds: ID[]) => void;
+
   // Aufgaben
   addTask: (input: NewTaskInput) => ID;
   updateTask: (id: ID, patch: Partial<Task>) => void;
@@ -89,6 +98,8 @@ export interface Store extends DataState {
   toggleTaskDone: (id: ID) => void;
   /** Verschiebt auf einen Tag; optional an Position vor `beforeId` (sonst ans Ende) */
   moveTask: (id: ID, date: DateKey, beforeId?: ID | null) => void;
+  /** "Als erledigt nachtragen": Aufgabe abschließen und die Arbeitszeit start–end erfassen */
+  completeWithTime: (id: ID, startIso: string, endIso: string) => void;
   /** Setzt die Reihenfolge der übergebenen Aufgaben (gleicher Tag) */
   reorderTasks: (orderedIds: ID[]) => void;
 
@@ -118,6 +129,7 @@ export interface Store extends DataState {
 
 const snap = (s: DataState): Snapshot => ({
   goals: s.goals,
+  folders: s.folders,
   tasks: s.tasks,
   recurrences: s.recurrences,
   timeEntries: s.timeEntries,
@@ -147,6 +159,7 @@ export const useStore = create<Store>()((set, get) => {
     load: (data) =>
       set(() => ({
         goals: data.goals ?? [],
+        folders: data.folders ?? [],
         tasks: data.tasks ?? [],
         recurrences: data.recurrences ?? [],
         timeEntries: data.timeEntries ?? [],
@@ -193,6 +206,40 @@ export const useStore = create<Store>()((set, get) => {
         goals: s.goals.map((g) => {
           const i = ids.indexOf(g.id);
           return i >= 0 && g.order !== i ? touch(g, { order: i }) : g;
+        }),
+      })),
+
+    // ---------- Ordner ----------
+    addFolder: (name) => {
+      const id = newId();
+      const t = now();
+      const maxOrder = Math.max(0, ...get().folders.map((f) => f.order));
+      const folder: GoalFolder = {
+        id,
+        createdAt: t,
+        updatedAt: t,
+        name: name.trim() || 'Neuer Ordner',
+        order: maxOrder + 1,
+        weeklyTargetHours: null,
+        showTarget: false,
+      };
+      set((s) => ({ folders: [...s.folders, folder] }));
+      return id;
+    },
+    updateFolder: (id, patch) =>
+      set((s) => ({ folders: s.folders.map((f) => (f.id === id ? touch(f, patch) : f)) })),
+    deleteFolder: (id) => {
+      pushUndo('Ordner gelöscht');
+      set((s) => ({
+        folders: s.folders.map((f) => (f.id === id ? touch(f, { deleted: true }) : f)),
+        goals: s.goals.map((g) => (g.folderId === id ? touch(g, { folderId: null }) : g)),
+      }));
+    },
+    reorderFolders: (ids) =>
+      set((s) => ({
+        folders: s.folders.map((f) => {
+          const i = ids.indexOf(f.id);
+          return i >= 0 && f.order !== i ? touch(f, { order: i }) : f;
         }),
       })),
 
@@ -244,6 +291,15 @@ export const useStore = create<Store>()((set, get) => {
       else if (idx === 0) order = siblings[0].order - 1;
       else order = (siblings[idx - 1].order + siblings[idx].order) / 2;
       get().updateTask(id, { date, order });
+    },
+    completeWithTime: (id, startIso, endIso) => {
+      const task = get().tasks.find((t) => t.id === id);
+      if (!task) return;
+      pushUndo('Als erledigt nachgetragen');
+      const running = get().timeEntries.find((e) => e.end === null && !e.deleted && e.taskId === id);
+      if (running) get().stopTimer();
+      get().addEntry({ taskId: id, goalId: task.goalId, start: startIso, end: endIso });
+      get().updateTask(id, { doneAt: endIso });
     },
     reorderTasks: (ids) =>
       set((s) => ({
@@ -380,6 +436,7 @@ export const useStore = create<Store>()((set, get) => {
       };
       set((s) => ({
         goals: restore(last.snap.goals, s.goals),
+        folders: restore(last.snap.folders, s.folders),
         tasks: restore(last.snap.tasks, s.tasks),
         recurrences: restore(last.snap.recurrences, s.recurrences),
         timeEntries: restore(last.snap.timeEntries, s.timeEntries),

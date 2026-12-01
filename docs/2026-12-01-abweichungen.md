@@ -21,3 +21,12 @@ Bewusste Entscheidungen, mit Jasper abgestimmt bzw. technisch begründet.
 - Rückgängig nach Abschließen/Löschen einer Aufgabe mit laufendem Timer lässt den Timer weiterlaufen
 - Datums-/Uhrzeitfelder sind native Browser-Felder (Format hängt von der Browser-Sprache ab)
 - Tages-Zeitleiste auf Start: überlappende Einträge werden nicht nebeneinander aufgeteilt (im Kalender schon)
+
+## Runde 2 (Feedback von Jasper, 2026-12-01)
+- Start-Titel ist eine persönliche Begrüßung (Tageszeit, Wochentag, Situation); das Datum steht klein darunter
+- Seitentitel in Serifenschrift (Newsreader) statt Inter
+- Neues Logo: Berg mit goldenem Gipfelpunkt
+- Ziel-Ordner mit eigenem Stundenziel; Stundenziel pro Ziel mit An/Aus-Schalter
+- Plan zentriert heute; Spaltenbreite passt sich der Fensterbreite an (ungerade Spaltenzahl)
+- Ordner werden per Menü (hoch/runter) sortiert, nicht per Drag & Drop
+- „Zeit nachtragen“ bei erledigten Aufgaben hat kein Rückgängig im Toast (Eintrag im Popover löschbar)

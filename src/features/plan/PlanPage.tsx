@@ -30,13 +30,31 @@ const DAYS_BACK = 14;
 const DAYS_AHEAD = 28;
 const GAP = 12;
 
-const COL_WIDTH: Record<PlanLayout, number> = {
-  compact: 200,
-  standard: 240,
-  comfortable: 280,
-  wide: 320,
-  xwide: 380,
+/**
+ * Mindestbreite einer Spalte je Layout-Einstellung. Die echte Breite wird an den Container
+ * angepasst, sodass eine ungerade Anzahl Spalten genau passt → heute steht exakt in der Mitte.
+ */
+const MIN_COL: Record<PlanLayout, number> = {
+  compact: 122,
+  standard: 158,
+  comfortable: 190,
+  wide: 230,
+  xwide: 280,
 };
+const MOBILE_BP = 600;
+
+/** Spaltenbreite für eine Containerbreite: größte ungerade Spaltenzahl, die mit der Mindestbreite passt */
+export function fitColumns(containerW: number, minCol: number, pad = 32): { count: number; width: number } {
+  if (containerW < MOBILE_BP) {
+    // Handy: eine Spalte ≈ 85 % breit, Nachbartage schauen am Rand hervor
+    return { count: 1, width: Math.round(containerW * 0.85) };
+  }
+  const avail = containerW - 2 * pad;
+  let count = Math.floor((avail + GAP) / (minCol + GAP));
+  if (count % 2 === 0) count -= 1;
+  count = Math.max(3, Math.min(11, count));
+  return { count, width: Math.floor((avail - (count - 1) * GAP) / count) };
+}
 
 const DAY_PREFIX = 'day:';
 
@@ -99,6 +117,7 @@ const DayColumn = memo(function DayColumn({
           date={day}
           mode="other"
           compact
+          placeholder="Neue Aufgabe…"
           listenNewTask={isToday}
           positionSetting="insertGoalTasks"
           onCreated={(_, goalId) => onCreated(day, goalId)}
@@ -140,8 +159,21 @@ export function PlanPage() {
   const filter = useUI((s) => s.goalFilter);
   const sensors = useTaskSensors();
   const today = todayKey();
-  const width = COL_WIDTH[settings.planLayout] ?? 240;
-  const step = width + GAP;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // Containerbreite beobachten → Spaltenbreite passt sich an (Laptop, Vollbild, Handy)
+  const [box, setBox] = useState({ w: 0, pad: 32 });
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    // Seitenrand aus dem CSS lesen (Desktop 32px, Handy 16px), damit die Rechnung immer passt
+    const measure = () => setBox({ w: el.clientWidth, pad: parseFloat(getComputedStyle(el).paddingLeft) || 0 });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const containerW = box.w;
+  const width = containerW ? fitColumns(containerW, MIN_COL[settings.planLayout] ?? MIN_COL.standard, box.pad).width : 200;
 
   const days = useMemo(
     () => Array.from({ length: DAYS_BACK + DAYS_AHEAD + 1 }, (_, i) => addDaysKey(today, i - DAYS_BACK)),
@@ -193,35 +225,35 @@ export function PlanPage() {
   }, []);
 
   // ---------- Scrollen & Monatsanzeige ----------
-  const scrollRef = useRef<HTMLDivElement>(null);
   const todayIndex = DAYS_BACK;
-  const [firstVisible, setFirstVisible] = useState(todayIndex);
+  const [centerIndex, setCenterIndex] = useState(todayIndex);
 
-  /** tatsächlicher Abstand zweier Spalten (auf dem Handy sind Spalten evtl. schmaler als eingestellt) */
-  const measuredStep = () => {
-    const cols = scrollRef.current?.querySelectorAll<HTMLElement>('.plan-col');
-    return cols && cols.length > 1 ? cols[1].offsetLeft - cols[0].offsetLeft : step;
-  };
+  /** Position einer Spalte im Scroll-Inhalt (links) */
+  const colLeft = (el: HTMLElement, col: HTMLElement) =>
+    col.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft;
+
+  /** Heute in die Mitte: links vergangene Tage, rechts die nächsten */
   const scrollToToday = (smooth: boolean) => {
     const el = scrollRef.current;
-    if (!el) return;
-    // ein Stück des Vortags stehen lassen, damit klar ist, dass man zurückscrollen kann
-    const peek = el.clientWidth < 600 ? 0 : 36;
-    el.scrollTo({ left: Math.max(0, todayIndex * measuredStep() - peek), behavior: smooth ? 'smooth' : 'auto' });
+    const col = el?.querySelector<HTMLElement>('.plan-col.today');
+    if (!el || !col) return;
+    const left = colLeft(el, col) + col.offsetWidth / 2 - el.clientWidth / 2;
+    el.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'auto' });
   };
   useLayoutEffect(() => {
-    scrollToToday(false);
-    // bei geänderter Spaltenbreite neu ausrichten
-  }, [step]);
+    if (containerW) scrollToToday(false);
+    // bei geänderter Spaltenbreite neu zentrieren
+  }, [width]);
 
   const onScroll = () => {
     const el = scrollRef.current;
-    if (!el) return;
-    // erste Spalte, die überwiegend sichtbar ist → bestimmt die Monatsanzeige
-    const st = measuredStep();
-    setFirstVisible(Math.min(days.length - 1, Math.max(0, Math.round((el.scrollLeft + 36) / st))));
+    const first = el?.querySelector<HTMLElement>('.plan-col');
+    if (!el || !first) return;
+    // Spalte in der Bildschirmmitte bestimmt die Monatsanzeige
+    const mid = el.scrollLeft + el.clientWidth / 2 - colLeft(el, first);
+    setCenterIndex(Math.min(days.length - 1, Math.max(0, Math.floor(mid / (width + GAP)))));
   };
-  const monthLabel = fmt(days[firstVisible] ?? today, 'MMMM yyyy');
+  const monthLabel = fmt(days[centerIndex] ?? today, 'MMMM yyyy');
 
   // ---------- Drag & Drop ----------
   const [dragTask, setDragTask] = useState<Task | null>(null);

@@ -6,7 +6,9 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Icon, type IconName } from '../../components/Icon';
 import { GoalDot, Kbd } from '../../components/ui';
 import { useUI } from '../../store/ui';
-import { useActiveGoals, useSettings, useTasks } from '../../store/selectors';
+import { useActiveGoals, useFolders, useSettings, useTasks } from '../../store/selectors';
+import { useStore } from '../../store/store';
+import { useGoalsUI } from '../goals/goalsUI';
 import { NAV } from '../../layout/Header';
 import { modKey } from '../../lib/hooks';
 import { addDaysKey, fmt, todayKey } from '../../lib/date';
@@ -81,6 +83,7 @@ function CommandPanel() {
   const { pathname } = useLocation();
   const settings = useSettings();
   const goals = useActiveGoals();
+  const folders = useFolders();
   const tasks = useTasks();
   const [query, setQuery] = useState('');
   const [sub, setSub] = useState<null | 'planLayout'>(null);
@@ -119,6 +122,20 @@ function CommandPanel() {
         run: exec(toggleOther),
       },
       { id: 'new-goal', group: 'AKTIONEN', label: 'Neues Ziel', keywords: 'ziel erstellen', icon: ic('target'), run: exec(() => ui.openGoalEditor('new')) },
+      {
+        id: 'new-folder',
+        group: 'AKTIONEN',
+        label: 'Neuer Ordner',
+        keywords: 'ordner kategorie ziele gruppe',
+        icon: ic('folder'),
+        // Ordner anlegen, zur Ziele-Seite springen und den Namen direkt bearbeitbar machen
+        run: exec(() => {
+          const id = useStore.getState().addFolder('Neuer Ordner');
+          useGoalsUI.getState().setTab('active');
+          useGoalsUI.getState().setRenameFolder(id);
+          navigate('/ziele');
+        }),
+      },
       { id: 'shortcuts', group: 'AKTIONEN', label: 'Tastenkürzel', keywords: 'hilfe tastatur shortcuts', icon: ic('keyboard'), kbd: '?', run: exec(() => ui.setShortcutsOpen(true)) },
       { id: 'theme', group: 'AKTIONEN', label: 'Design wechseln', keywords: 'hell dunkel theme farbe', icon: ic(document.documentElement.dataset.theme === 'light' ? 'moon' : 'sun'), run: exec(switchTheme) },
       {
@@ -144,17 +161,23 @@ function CommandPanel() {
         run: go(n.to),
       })),
       { id: 'go-settings', group: 'GEHE ZU', label: 'Einstellungen', keywords: 'präferenzen optionen backup export', icon: ic('settings'), kbd: `${modKey}+,`, run: go('/settings') },
-      ...goals.map((g) => ({
-        id: 'goal-' + g.id,
-        group: 'ZIELE',
-        label: g.title || 'Ohne Titel',
-        icon: (
-          <span className="cmd-dot">
-            <GoalDot color={g.color} size={8} />
-          </span>
-        ),
-        run: exec(() => ui.openGoalEditor(g.id)),
-      })),
+      // Ziele nach Ordner sortiert (Ordner-Reihenfolge, "Ohne Ordner" zuletzt), Ordnername rechts
+      ...goals
+        .map((g) => ({ g, f: folders.find((x) => x.id === g.folderId) }))
+        .sort((a, b) => (a.f ? folders.indexOf(a.f) : 1e9) - (b.f ? folders.indexOf(b.f) : 1e9))
+        .map(({ g, f }) => ({
+          id: 'goal-' + g.id,
+          group: 'ZIELE',
+          label: g.title || 'Ohne Titel',
+          keywords: f?.name,
+          meta: f?.name,
+          icon: (
+            <span className="cmd-dot">
+              <GoalDot color={g.color} size={8} />
+            </span>
+          ),
+          run: exec(() => ui.openGoalEditor(g.id)),
+        })),
     ];
     // Aufgaben nur bei Suchtext – sonst wäre die Liste zu lang
     if (query.trim()) {
@@ -184,7 +207,7 @@ function CommandPanel() {
     }
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sub, settings.planLayout, settings.showOther, goals, tasks, query, pathname]);
+  }, [sub, settings.planLayout, settings.showOther, goals, folders, tasks, query, pathname]);
 
   // Filtern + innerhalb der Gruppe nach Punktzahl sortieren (Gruppen-Reihenfolge bleibt)
   const visible = useMemo(() => {

@@ -12,6 +12,7 @@ import { useNow } from '../../lib/hooks';
 import { formatHours, hoursNumber } from '../../lib/format';
 import { longDay, todayKey, weekStart } from '../../lib/date';
 import { sumDay, sumWeek } from '../../lib/stats';
+import { greeting } from '../../lib/greetings';
 import { AddTaskInput } from './AddTaskInput';
 import { TaskCard } from './TaskCard';
 import { SortableTask, useTaskSensors } from './SortableTask';
@@ -25,7 +26,7 @@ function sortOpen(list: Task[]) {
   return [...list].sort((a, b) => (a.date === b.date ? a.order - b.order : a.date.localeCompare(b.date)));
 }
 
-function StartHeader() {
+function StartHeader({ allDone }: { allDone: boolean }) {
   const entries = useEntries();
   const settings = useSettings();
   const hasRunning = entries.some((e) => e.end === null);
@@ -34,10 +35,15 @@ function StartHeader() {
   const todayMs = sumDay(entries, day, { goalOnly: true, nowMs: now });
   const weekMs = sumWeek(entries, weekStart(day), { goalOnly: true, nowMs: now });
   const goalMs = settings.weeklyGoalHours * 3_600_000;
+  // Begrüßung wie beim Öffnen eines Chats: persönlich, nach Tageszeit/Situation, stabil pro Tag
+  const hello = greeting({ now: new Date(now), name: settings.displayName, allDone, running: hasRunning });
 
   return (
     <header className="start-head">
-      <h1 className="page-title">{longDay(day)}</h1>
+      <div className="start-hello">
+        <h1 className="start-greeting">{hello}</h1>
+        <div className="start-date">{longDay(day)}</div>
+      </div>
       <div className="start-head-stats" title="Ziel-Stunden – heute und diese Woche">
         <div className="big-num start-today">
           {hoursNumber(todayMs)}
@@ -153,10 +159,15 @@ export function StartPage() {
   }, [tasks, today, filterKey]);
 
   const hasGoals = goals.length > 0;
+  // "Alles erledigt": es gab heute Aufgaben und keine ist mehr offen (auch keine überfällige)
+  const allDone = useMemo(
+    () => tasks.some((t) => t.date === today) && !tasks.some((t) => t.date <= today && !t.doneAt),
+    [tasks, today],
+  );
 
   return (
     <div className="page start-page">
-      <StartHeader />
+      <StartHeader allDone={allDone} />
       <div className="start-grid">
         <div className="start-main">
           <section className="start-section">

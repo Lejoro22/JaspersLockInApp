@@ -300,3 +300,80 @@
     display: none;
   }
 }
+
+/* Ordner + Stundenziel in der rechten Spalte */
+.ged-folder {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 38px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink-2);
+}
+.ged-folder:hover {
+  border-color: var(--line-strong);
+}
+.ged-folder:focus-within {
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+.ged-folder-icon {
+  position: absolute;
+  left: 11px;
+  color: var(--accent);
+  pointer-events: none;
+}
+.ged-folder .ged-symbol-chev {
+  position: absolute;
+  right: 10px;
+  pointer-events: none;
+}
+.ged-folder-select {
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  padding: 0 30px 0 33px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.ged-folder-select option {
+  background: var(--overlay);
+  color: var(--ink);
+}
+.ged-folder-new .input {
+  height: 38px;
+}
+.ged-target-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.ged-target-hours {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  transition: opacity var(--dur) var(--ease);
+}
+.ged-target-unit {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.ged-target-hint {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink-4);
+}

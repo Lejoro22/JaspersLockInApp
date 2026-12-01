@@ -387,6 +387,290 @@
   }
 }
 
+/* Kopf-Aktionen: "Ordner" (ghost) + "Neues Ziel" */
+.goals-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  flex: none;
+}
+.goals-head-actions .goals-new-btn {
+  margin-top: 0;
+}
+.goals-folder-btn {
+  color: var(--ink-2);
+}
+
+/* Ordner-Abschnitte */
+.goals-folders {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.goals-folder {
+  border-radius: var(--r-lg);
+  transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+/* beim Ziehen: Ziel-Ordner dezent hervorheben */
+.goals-folder.is-over {
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  box-shadow: 0 0 0 1px var(--accent-line), 0 0 0 8px color-mix(in srgb, var(--accent) 5%, transparent);
+}
+.goals-folder-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.goals-folder-chev {
+  width: 24px;
+  height: 24px;
+  margin-left: -4px;
+}
+.goals-folder-icon {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: var(--r-sm);
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+.goals-folder-icon.is-none {
+  color: var(--ink-4);
+  background: var(--elevated);
+}
+.goals-folder-name,
+.goals-folder-name-static {
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: default;
+}
+.goals-folder-name-static {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+.goals-folder-input {
+  min-width: 0;
+  width: 220px;
+  height: 28px;
+  padding: 0 8px;
+  margin-left: -8px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--accent-line);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  outline: none;
+}
+.goals-folder-count {
+  flex: none;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  background: var(--elevated);
+}
+.goals-folder-meta {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.goals-folder-week {
+  font-size: 12px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.goals-folder-target {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.goals-folder-target.reached {
+  color: var(--pos);
+}
+.goals-folder-bar {
+  width: 110px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--elevated);
+  overflow: hidden;
+}
+.goals-folder-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--accent);
+  transition: width 400ms var(--ease);
+}
+.goals-folder-target.reached .goals-folder-bar span {
+  background: var(--pos);
+}
+.goals-folder-more {
+  flex: none;
+}
+.goals-folder.no-head .goals-folder-head {
+  display: none;
+}
+
+/* Kachel: Platzhalter beim Ziehen + Wochenziel-Balken */
+.goals-tile.placeholder {
+  opacity: 0.35;
+  box-shadow: none;
+  border-style: dashed;
+}
+.goals-tile.dragging {
+  cursor: grabbing;
+  transform: rotate(1.2deg);
+}
+.goals-tile-num em {
+  font-style: normal;
+  color: var(--ink-4);
+  font-size: 0.62em;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.goals-tile-bar {
+  height: 3px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: var(--elevated);
+  overflow: hidden;
+}
+.goals-tile-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--goal);
+  transition: width 400ms var(--ease);
+}
+
+/* Ordner-Stundenziel-Dialog (ftd) */
+.ftd-body {
+  padding: 22px 22px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ftd-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.ftd-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+.ftd-sub {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.ftd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  cursor: pointer;
+}
+.ftd-row > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ftd-row-title {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.ftd-row-sub {
+  font-size: 11.5px;
+  color: var(--ink-4);
+}
+.ftd-hours {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: opacity var(--dur) var(--ease);
+}
+.ftd-hours.is-off,
+.ged-target-hours.is-off {
+  opacity: 0.45;
+}
+.ftd-unit {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.ftd-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px 22px 18px;
+}
+
+/* Stunden-Eingabe (− 5 +) */
+.hours-input {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 3px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.hours-input:focus-within {
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+.hours-input input {
+  width: 44px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.hours-input .icon-btn {
+  width: 26px;
+  height: 26px;
+}
+.hours-input .icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  background: transparent;
+}
+
 @media (max-width: 960px) {
   .goals-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -397,9 +681,40 @@
     flex-direction: column;
     gap: 12px;
   }
-  .goals-new-btn {
+  .goals-head-actions {
     align-self: stretch;
+  }
+  .goals-head-actions .btn {
+    flex: 1;
+    justify-content: center;
     height: 36px;
+  }
+  .goals-folder-btn {
+    border-color: var(--line);
+  }
+  /* Ordner-Kopf: Fortschritt in eigene Zeile, damit der Name Platz hat */
+  .goals-folder-head {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .goals-folder-meta {
+    order: 10;
+    flex-basis: 100%;
+    margin-left: 26px;
+  }
+  .goals-folder-bar {
+    flex: 1;
+    width: auto;
+  }
+  .goals-folder-target {
+    flex: 1;
+  }
+  .goals-folder-more {
+    margin-left: auto;
+  }
+  .goals-folder-input {
+    flex: 1;
+    width: auto;
   }
   .goals-grid {
     grid-template-columns: 1fr;

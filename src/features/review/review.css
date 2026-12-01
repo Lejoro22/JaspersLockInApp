@@ -90,6 +90,40 @@
   font-size: 11.5px;
   color: var(--ink-4);
 }
+.rv-avg {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+.rv-avg > span {
+  white-space: nowrap;
+}
+.rv-stackcol {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+/* letzte Karte je Spalte füllt die Restfläche, damit beide Spalten unten bündig enden */
+.rv-stackcol > :last-child {
+  flex: 1;
+}
+.rv-stackcol > .rv-section {
+  display: flex;
+  flex-direction: column;
+}
+/* Fußzeile der Ziel-Karte sitzt immer unten */
+.rv-split {
+  margin-top: auto;
+  padding-top: 22px;
+}
+.rv-split-title {
+  font-size: 10.5px;
+  margin-bottom: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
 .rv-avg strong {
   color: var(--ink);
   font-weight: 500;
@@ -101,6 +135,12 @@
 
 /* Säulen */
 .rv-cols {
+  /* Plot-Maße als Variablen, damit Referenzlinien exakt auf der Säulenskala liegen */
+  --plot-top: 18px;
+  --plot-h: 130px;
+  /* Höhe von Tagesbeschriftung + Abstand unter dem Plot */
+  --label-h: 24px;
+  position: relative;
   display: flex;
   gap: 8px;
   align-items: stretch;
@@ -117,8 +157,8 @@
   position: relative;
   display: block;
   width: 100%;
-  height: 130px;
-  margin-top: 18px;
+  height: var(--plot-h);
+  margin-top: var(--plot-top);
 }
 .rv-col-bar {
   position: absolute;
@@ -130,15 +170,32 @@
   border-radius: 4px 4px 2px 2px;
   background: var(--accent);
 }
+.rv-col-bar.stacked {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 1px;
+  overflow: hidden;
+  background: transparent;
+}
+.rv-col-bar.stacked span {
+  flex-basis: 0;
+  min-height: 2px;
+}
 .rv-col-bar.zero {
   height: 2px;
   background: var(--line-strong);
 }
 .rv-col-val {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--h) + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--h) + 3px);
+  /* eigener Hintergrund + über den Referenzlinien, damit Linien die Zahl nicht durchstreichen */
+  z-index: 2;
+  padding: 0 3px;
+  line-height: 1.3;
+  background: var(--surface);
+  border-radius: 3px;
   text-align: center;
   font-size: 10.5px;
   color: var(--ink-2);
@@ -163,7 +220,18 @@
 .rv-cols-weeks .rv-col.selected .rv-col-val {
   color: var(--ink);
 }
-.rv-cols-weeks .rv-col-bar.zero {
+.rv-cols-weeks .rv-col-bar.stacked {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 1px;
+  overflow: hidden;
+  background: transparent;
+}
+.rv-col-bar.stacked span {
+  flex-basis: 0;
+  min-height: 2px;
+}
+.rv-col-bar.zero {
   background: var(--line-strong);
 }
 
@@ -182,6 +250,28 @@
   align-items: center;
   gap: 10px;
   font-size: 13px;
+}
+.rv-goal.indent {
+  padding-left: 14px;
+}
+.rv-folder-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rv-folder {
+  color: var(--ink);
+  font-weight: 500;
+}
+.rv-folder svg {
+  color: var(--ink-3);
+}
+.rv-folder .rv-goal-track span {
+  background: var(--ink-3);
+}
+.rv-loose-head {
+  font-size: 10.5px;
+  margin-top: 4px;
 }
 .rv-goal-name {
   overflow: hidden;
@@ -314,6 +404,310 @@
 }
 .rv-wide {
   grid-column: 1 / -1;
+}
+.rv-section-head .segmented {
+  margin: -4px 0;
+}
+
+/* Referenzlinien: Durchschnitt (gestrichelt) und Wochenziel (gepunktet, dezent) */
+.rv-ref {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--plot-top) + var(--plot-h) * (1 - var(--y)));
+  border-top: 1px dashed var(--ink-3);
+  opacity: 0.75;
+  pointer-events: none;
+  z-index: 1;
+}
+.rv-ref-goal {
+  border-top: 1px dotted var(--accent-line);
+  opacity: 1;
+}
+.rv-ref-label {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--ink-3);
+  background: var(--surface);
+  padding: 1px 0 1px 4px;
+}
+.rv-ref-goal .rv-ref-label {
+  color: var(--accent);
+}
+.rv-line-sw {
+  display: inline-block;
+  width: 14px;
+  border-top: 1px dashed var(--ink-3);
+  margin-right: 2px;
+}
+.rv-line-sw.goal {
+  border-top: 1px dotted var(--accent);
+}
+.rv-line-sw {
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+/* Tooltip an den Säulen */
+.rv-tip-anchor {
+  position: relative;
+  cursor: default;
+  outline: none;
+  border-radius: var(--r-sm);
+}
+.rv-tip-anchor:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent-line);
+}
+.rv-tip-anchor:hover .rv-col-bar:not(.zero),
+.rv-tip-anchor.tip-open .rv-col-bar:not(.zero) {
+  filter: brightness(1.12);
+}
+.rv-tip {
+  position: absolute;
+  /* knapp über dem Balken (inkl. Wertlabel), nicht über der ganzen Spalte */
+  bottom: calc(var(--label-h) + var(--plot-h) * var(--hf, 0) + 22px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  min-width: 190px;
+  max-width: 260px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--overlay);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-overlay);
+  font-size: 12px;
+  color: var(--ink-2);
+  pointer-events: none;
+  text-align: left;
+  animation: rv-tip-in var(--dur) var(--ease);
+}
+.rv-tip-start {
+  left: 0;
+  transform: none;
+}
+.rv-tip-end {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+@keyframes rv-tip-in {
+  from {
+    opacity: 0;
+  }
+}
+.rv-tip-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 500;
+  margin-bottom: 7px;
+  white-space: nowrap;
+}
+.rv-tip-badge {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+.rv-tip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  line-height: 1.75;
+}
+.rv-tip-row.strong {
+  color: var(--ink);
+}
+.rv-tip-row.strong .rv-tip-val {
+  color: var(--accent);
+  font-weight: 500;
+}
+.rv-tip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rv-tip-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.rv-tip-val {
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Ziel-Fortschritt (Soll/Ist) */
+.rv-targets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rv-targets.indent {
+  padding-left: 14px;
+  margin-top: 10px;
+}
+.rv-target {
+  display: grid;
+  grid-template-columns: 14px minmax(70px, 1fr) 1.4fr auto 38px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.rv-target.folder {
+  font-weight: 500;
+  color: var(--ink);
+}
+.rv-target-icon {
+  display: inline-flex;
+  justify-content: center;
+  color: var(--ink-3);
+}
+.rv-target-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.rv-target-head svg {
+  color: var(--ink-3);
+}
+.rv-target-val {
+  font-size: 12px;
+  color: var(--ink);
+  white-space: nowrap;
+  text-align: right;
+}
+.rv-target-val em {
+  font-style: normal;
+  color: var(--ink-4);
+}
+.rv-target-pct {
+  font-size: 11.5px;
+  color: var(--ink-4);
+  text-align: right;
+  display: inline-flex;
+  justify-content: flex-end;
+}
+.rv-target.done .rv-target-pct {
+  color: var(--pos);
+}
+
+/* Was du gemacht hast */
+.rv-facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.rv-fact-label {
+  font-size: 11px;
+  color: var(--ink-4);
+  margin-bottom: 4px;
+}
+.rv-fact-value {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.rv-fact-value.rv-gold {
+  color: var(--accent);
+}
+.rv-fact-sub {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-3);
+  letter-spacing: 0;
+}
+.rv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  table-layout: fixed;
+}
+.rv-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-4);
+  padding: 8px 8px 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.rv-table td {
+  padding: 9px 8px 9px 0;
+  border-bottom: 1px solid var(--line-faint);
+  vertical-align: middle;
+}
+.rv-table tr:last-child td {
+  border-bottom: 0;
+}
+.rv-table th:nth-child(2),
+.rv-table td:nth-child(2) {
+  width: 30%;
+}
+.rv-table .num {
+  width: 72px;
+  text-align: right;
+  color: var(--ink-2);
+}
+.rv-table .chk {
+  width: 28px;
+  padding-right: 0;
+  text-align: right;
+  color: var(--pos);
+}
+.rv-task {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.rv-task span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rv-table tr.done .rv-task span {
+  color: var(--ink-3);
+}
+.rv-more {
+  margin-top: 10px;
+}
+@media (max-width: 720px) {
+  .rv-facts {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 14px;
+  }
+  .rv-hide-sm {
+    display: none;
+  }
+  .rv-target {
+    grid-template-columns: 14px minmax(60px, 1fr) 0.9fr auto 32px;
+    gap: 8px;
+  }
+  .rv-tip {
+    min-width: 170px;
+  }
 }
 .rv-after-empty {
   margin-top: 12px;

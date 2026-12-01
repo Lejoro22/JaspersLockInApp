@@ -2,7 +2,7 @@
 // (new Date(Jahr, Monat-1, Tag, Stunde, Minute)), weil auch die App in lokalen Kalendertagen rechnet.
 import { describe, expect, it } from 'vitest';
 import type { TimeEntry } from './types';
-import { byGoal, entryDurationMs, overlapMs, runningEntry, sumAll, sumDay, sumWeek } from './stats';
+import { byGoal, byTask, entryDurationMs, goalSplit, goalStreak, longestSessionMs, overlapMs, runningEntry, sumAll, sumDay, sumWeek } from './stats';
 import type { Goal } from './types';
 
 const H = 3_600_000;
@@ -104,5 +104,37 @@ describe('byGoal', () => {
     const res = byGoal(entries, [g('a'), g('b'), g('c')], '2026-11-30', '2026-12-07', dec(3, 0).getTime());
     expect(res.map((x) => x.goal.id)).toEqual(['b', 'a']);
     expect(res[0].ms).toBe(3 * H);
+  });
+});
+
+describe('Rückblick-Erweiterungen', () => {
+  const es = [
+    entry(dec(1, 9), dec(1, 11), 'g1', { taskId: 't1' }),
+    entry(dec(1, 14), dec(1, 14, 30), 'g2', { taskId: 't2' }),
+    entry(dec(2, 9), dec(2, 10), 'g1', { taskId: 't2' }),
+    entry(dec(2, 12), dec(2, 15), null, { taskId: null }),
+    entry(local(30, 23), dec(1, 1), 'g1', { taskId: 't1' }), // über Mitternacht
+  ];
+  it('goalSplit summiert je Ziel nur innerhalb des Zeitraums', () => {
+    const m = goalSplit(es, '2026-12-01', '2026-12-02', dec(5, 0).getTime());
+    expect(m.get('g1')).toBe(3 * H); // 2h + 1h ab Mitternacht
+    expect(m.get('g2')).toBe(30 * M);
+  });
+  it('byTask sortiert absteigend und ignoriert Einträge ohne Aufgabe', () => {
+    const r = byTask(es, '2026-11-30', '2026-12-07', dec(5, 0).getTime());
+    expect(r).toEqual([
+      { taskId: 't1', ms: 4 * H },
+      { taskId: 't2', ms: 90 * M },
+    ]);
+  });
+  it('longestSessionMs nimmt den Anteil im Zeitraum', () => {
+    expect(longestSessionMs(es, '2026-12-01', '2026-12-08', dec(5, 0).getTime())).toBe(3 * H);
+    expect(longestSessionMs(es, '2026-12-01', '2026-12-02', dec(5, 0).getTime())).toBe(2 * H);
+  });
+  it('goalStreak zählt ab gestern, wenn heute noch leer ist', () => {
+    const now = dec(3, 8).getTime();
+    expect(goalStreak(es, '2026-12-03', now)).toBe(3); // 2.12., 1.12., 30.11.
+    expect(goalStreak(es, '2026-12-02', now)).toBe(3);
+    expect(goalStreak(es, '2026-12-05', now)).toBe(0);
   });
 });

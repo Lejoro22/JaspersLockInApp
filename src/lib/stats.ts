@@ -76,3 +76,52 @@ export const runningEntry = (entries: TimeEntry[]) => entries.find((e) => e.end 
 
 export const taskTotalMs = (entries: TimeEntry[], task: Task, nowMs = Date.now()) =>
   sumAll(entries, { taskId: task.id, nowMs });
+
+// ---- Erweiterungen für den Wochenrückblick (Runde 2) ----
+
+/** ms je Ziel im Zeitraum als Map goalId → ms (nur Einträge mit Ziel) */
+export function goalSplit(entries: TimeEntry[], from: DateKey, toExclusive: DateKey, nowMs = Date.now()): Map<ID, number> {
+  const fromMs = dayStartMs(from);
+  const toMs = dayStartMs(toExclusive);
+  const out = new Map<ID, number>();
+  for (const e of live(entries)) {
+    if (!e.goalId) continue;
+    const ms = overlapMs(e, fromMs, toMs, nowMs);
+    if (ms > 0) out.set(e.goalId, (out.get(e.goalId) ?? 0) + ms);
+  }
+  return out;
+}
+
+/** Erfasste Zeit je Aufgabe im Zeitraum, absteigend (Einträge ohne Aufgabe zählen nicht) */
+export function byTask(entries: TimeEntry[], from: DateKey, toExclusive: DateKey, nowMs = Date.now()) {
+  const fromMs = dayStartMs(from);
+  const toMs = dayStartMs(toExclusive);
+  const sums = new Map<ID, number>();
+  for (const e of live(entries)) {
+    if (!e.taskId) continue;
+    const ms = overlapMs(e, fromMs, toMs, nowMs);
+    if (ms > 0) sums.set(e.taskId, (sums.get(e.taskId) ?? 0) + ms);
+  }
+  return [...sums].map(([taskId, ms]) => ({ taskId, ms })).sort((a, b) => b.ms - a.ms);
+}
+
+/** Längste einzelne Session (ms) im Zeitraum – nur der Teil, der im Zeitraum liegt */
+export function longestSessionMs(entries: TimeEntry[], from: DateKey, toExclusive: DateKey, nowMs = Date.now()): number {
+  const fromMs = dayStartMs(from);
+  const toMs = dayStartMs(toExclusive);
+  return live(entries).reduce((max, e) => Math.max(max, overlapMs(e, fromMs, toMs, nowMs)), 0);
+}
+
+/**
+ * Streak: Tage in Folge mit Ziel-Zeit, rückwärts ab heute.
+ * Ist heute noch leer, zählt die Serie ab gestern – sonst wäre sie morgens immer 0.
+ */
+export function goalStreak(entries: TimeEntry[], today: DateKey, nowMs = Date.now(), maxDays = 366): number {
+  let day = sumDay(entries, today, { goalOnly: true, nowMs }) > 0 ? today : addDaysKey(today, -1);
+  let n = 0;
+  while (n < maxDays && sumDay(entries, day, { goalOnly: true, nowMs }) > 0) {
+    n++;
+    day = addDaysKey(day, -1);
+  }
+  return n;
+}

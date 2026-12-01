@@ -163,7 +163,7 @@
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-overlay);
   animation: pop-in var(--dur) var(--ease);
-  max-height: calc(100vh - 16px);
+  max-height: calc(var(--app-h) - 16px);
   overflow-y: auto;
 }
 

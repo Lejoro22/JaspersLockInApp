@@ -2,7 +2,7 @@
 .plan-page {
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - var(--header-h));
+  height: calc(var(--app-h) - var(--header-h));
   min-height: 420px;
   padding: 26px 0 0;
 }
@@ -87,6 +87,10 @@
 .plan-col.past .plan-col-head {
   opacity: 0.55;
 }
+/* vergangene Tage: erledigte Aufgaben sichtbar, aber zurückgenommen */
+.plan-col.past .plan-col-body {
+  opacity: 0.88;
+}
 .plan-col.today .plan-col-num,
 .plan-col.today .plan-col-wd {
   color: var(--accent);
@@ -160,7 +164,7 @@
 @media (max-width: 720px) {
   .plan-page {
     /* Platz für die untere Navigation */
-    height: calc(100dvh - var(--header-h) - 58px - env(safe-area-inset-bottom));
+    height: calc(var(--app-h) - var(--header-h) - 58px - env(safe-area-inset-bottom));
     padding-top: 16px;
   }
   .plan-top {
@@ -184,11 +188,10 @@
   .plan-scroll {
     padding: 0 16px 8px;
     scroll-padding-left: 16px;
-    scroll-snap-type: x proximity;
+    scroll-snap-type: x mandatory;
   }
   .plan-col {
-    max-width: 78vw;
-    scroll-snap-align: start;
+    scroll-snap-align: center;
   }
   .plan-board {
     padding-right: 16px;
