@@ -30,3 +30,8 @@ Bewusste Entscheidungen, mit Jasper abgestimmt bzw. technisch begründet.
 - Plan zentriert heute; Spaltenbreite passt sich der Fensterbreite an (ungerade Spaltenzahl)
 - Ordner werden per Menü (hoch/runter) sortiert, nicht per Drag & Drop
 - „Zeit nachtragen“ bei erledigten Aufgaben hat kein Rückgängig im Toast (Eintrag im Popover löschbar)
+
+## Runde 3 – Cloud-Sync
+- Login mit E-Mail + Passwort (Supabase), Sync „local-first“ mit „neuere Änderung gewinnt“
+- Ohne Supabase-Zugangsdaten läuft die App weiter rein lokal
+- Abmelden behält die Daten lokal auf dem Gerät

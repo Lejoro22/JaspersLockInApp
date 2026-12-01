@@ -12,6 +12,7 @@ import { todayKey } from '../../lib/date';
 import { useMediaQuery } from '../../lib/hooks';
 import { PLAN_LAYOUTS } from '../command/actions';
 import type { Settings } from '../../lib/types';
+import { AccountSection } from './AccountSection';
 import './settings.css';
 
 const APP_VERSION = '0.1.0';
@@ -24,6 +25,7 @@ export function SettingsPage() {
       <div className="settings-grid">
         <div className="settings-col">
           <ProfileSection />
+          <AccountSection />
           <AccessibilitySection />
           <DataSection />
           <OfflineSection />
@@ -36,7 +38,7 @@ export function SettingsPage() {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="settings-section">
       <h2 className="section-title">{title}</h2>
@@ -46,7 +48,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** Eine Zeile: Label (+ Beschreibung) links, Control rechts */
-function Row({ label, hint, children, stack }: { label: ReactNode; hint?: ReactNode; children: ReactNode; stack?: boolean }) {
+export function Row({ label, hint, children, stack }: { label: ReactNode; hint?: ReactNode; children: ReactNode; stack?: boolean }) {
   return (
     <div className={`settings-row${stack ? ' stack' : ''}`}>
       <div className="settings-row-text">

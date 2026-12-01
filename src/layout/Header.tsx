@@ -6,6 +6,7 @@ import { useUI } from '../store/ui';
 import { useSettings } from '../store/selectors';
 import { useStore } from '../store/store';
 import { modKey } from '../lib/hooks';
+import { useSyncStatus } from '../sync/sync';
 import './layout.css';
 
 export const NAV = [
@@ -47,6 +48,7 @@ function ProfileMenu() {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const [open, setOpen] = useState(false);
   const settings = useSettings();
+  const sync = useSyncStatus();
   const updateSettings = useStore((s) => s.updateSettings);
   const setShortcutsOpen = useUI((s) => s.setShortcutsOpen);
   const navigate = useNavigate();
@@ -63,7 +65,7 @@ function ProfileMenu() {
           <div className="avatar avatar-lg">{initial}</div>
           <div>
             <div style={{ fontWeight: 500 }}>{settings.displayName || 'Profil'}</div>
-            <div className="meta">Lokal auf diesem Gerät</div>
+            <div className="meta">{sync.email ?? (sync.phase === 'off' ? 'Lokal auf diesem Gerät' : 'Nicht angemeldet')}</div>
           </div>
         </div>
         <div className="menu">

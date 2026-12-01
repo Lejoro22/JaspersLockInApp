@@ -61,6 +61,37 @@ export const emptyData = (): DataState => ({
 
 type Snapshot = Omit<DataState, 'settings'>;
 
+/** Ein Datensatz, wie er in der Cloud-Tabelle "records" liegt */
+export type SyncKind = 'goals' | 'folders' | 'tasks' | 'recurrences' | 'timeEntries' | 'settings';
+export interface RemoteRow {
+  kind: SyncKind;
+  id: string;
+  data: unknown;
+  updated_at: string;
+  deleted: boolean;
+}
+
+type Rec = { id: string; updatedAt: string; deleted?: boolean };
+
+/**
+ * "Last write wins": ein Remote-Datensatz ersetzt den lokalen nur, wenn er neuer
+ * (oder gleich alt) ist. Reine Funktion → gut testbar.
+ */
+export function mergeList<T extends Rec>(local: T[], incoming: T[]): T[] {
+  if (incoming.length === 0) return local;
+  const map = new Map(local.map((r) => [r.id, r]));
+  let changed = false;
+  for (const r of incoming) {
+    const cur = map.get(r.id);
+    if (!cur || new Date(r.updatedAt).getTime() >= new Date(cur.updatedAt).getTime()) {
+      if (cur && JSON.stringify(cur) === JSON.stringify(r)) continue;
+      map.set(r.id, r);
+      changed = true;
+    }
+  }
+  return changed ? [...map.values()] : local;
+}
+
 export interface NewTaskInput {
   title: string;
   goalId?: ID | null;
@@ -75,6 +106,8 @@ export interface Store extends DataState {
 
   /** Ersetzt den gesamten Datenstand (Laden aus IndexedDB, Import) */
   load: (data: Partial<DataState>) => void;
+  /** Übernimmt Datensätze aus der Cloud (Sync) – ohne Rückgängig-Eintrag */
+  mergeRemote: (rows: RemoteRow[]) => void;
 
   // Ziele
   addGoal: (input: Partial<Goal> & { title: string }) => ID;
@@ -167,6 +200,25 @@ export const useStore = create<Store>()((set, get) => {
         ready: true,
         undoStack: [],
       })),
+
+    mergeRemote: (rows) =>
+      set((s) => {
+        const by = (k: SyncKind) =>
+          rows.filter((r) => r.kind === k).map((r) => ({ ...(r.data as object), deleted: r.deleted || undefined }) as Rec);
+        const settingsRow = rows.filter((r) => r.kind === 'settings').pop();
+        const remoteSettings = settingsRow?.data as Settings | undefined;
+        return {
+          goals: mergeList(s.goals, by('goals') as Goal[]),
+          folders: mergeList(s.folders, by('folders') as GoalFolder[]),
+          tasks: mergeList(s.tasks, by('tasks') as Task[]),
+          recurrences: mergeList(s.recurrences, by('recurrences') as Recurrence[]),
+          timeEntries: mergeList(s.timeEntries, by('timeEntries') as TimeEntry[]),
+          settings:
+            remoteSettings && remoteSettings.updatedAt >= s.settings.updatedAt
+              ? { ...defaultSettings(), ...remoteSettings }
+              : s.settings,
+        };
+      }),
 
     // ---------- Ziele ----------
     addGoal: (input) => {
@@ -398,7 +450,8 @@ export const useStore = create<Store>()((set, get) => {
             const order =
               r.pin === 'top' ? Math.min(0, ...orders) - 1 : r.pin === 'bottom' ? Math.max(0, ...orders) + 1 : orders.length;
             created.push({
-              id: newId(),
+              // feste ID je Serie+Tag: so erzeugen zwei Geräte dieselbe Instanz (keine Duplikate nach Sync)
+              id: `rec-${r.id}-${d}`,
               createdAt: t,
               updatedAt: t,
               title: r.title,
