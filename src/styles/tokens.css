@@ -1,0 +1,101 @@
+/* Design-Tokens: alle Farben/Radien/Schatten zentral als CSS-Variablen.
+   Komponenten nutzen nur var(--…), so funktioniert Hell/Dunkel per Attribut-Wechsel. */
+:root,
+:root[data-theme='dark'] {
+  --canvas: #09090b;
+  --bg: #0e0e10;
+  --focus-bg: #0b0b0d;
+  --surface: #151517;
+  --elevated: #1c1c20;
+  --overlay: #232329;
+
+  --ink: #f4f4f5;
+  --ink-2: #9b9ba3;
+  --ink-3: #93939b;
+  --ink-4: #8b8b93;
+
+  --line: #ffffff12;
+  --line-strong: #ffffff1f;
+  --line-faint: #ffffff0a;
+
+  --accent: #f2b85c;
+  --accent-hi: #f8c87a;
+  --accent-press: #e0a644;
+  --accent-fg: #100c04;
+  --accent-dim: #f2b85c1f;
+  --accent-line: #f2b85c66;
+
+  --pos: #74b58c;
+  --neg: #c98a7c;
+  --neg-hover: #dd9888;
+  --scrim: #00000080;
+
+  --toast-bg: #f4f4f5;
+  --toast-ink: #151517;
+
+  --shadow-card: 0 1px 1px #0000004d, 0 1px 6px #00000033;
+  --shadow-card-hover: 0 2px 8px #00000059, 0 8px 20px #00000040;
+  --shadow-overlay: 0 16px 48px #00000080, 0 2px 8px #0000004d;
+
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --canvas: #f2efea;
+  --bg: #f5f3ef;
+  --focus-bg: #f5f3ef;
+  --surface: #ffffff;
+  --elevated: #ebe8e2;
+  --overlay: #ffffff;
+
+  --ink: #1b1715;
+  --ink-2: #4b4743;
+  --ink-3: #6b6662;
+  --ink-4: #6b6662;
+
+  --line: #1b171514;
+  --line-strong: #1b171524;
+  --line-faint: #1b17150a;
+
+  --accent: #312b19;
+  --accent-hi: #463e25;
+  --accent-press: #211d10;
+  --accent-fg: #f5f3ef;
+  --accent-dim: #c9902a24;
+  --accent-line: #312b1966;
+
+  --pos: #2c7448;
+  --neg: #a43a39;
+  --neg-hover: #8b2e2d;
+  --scrim: #0000004d;
+
+  --toast-bg: #1b1715;
+  --toast-ink: #f5f3ef;
+
+  --shadow-card: 0 1px 1px #0000000f, 0 1px 6px #0000000d;
+  --shadow-card-hover: 0 2px 8px #00000014, 0 8px 20px #0000000f;
+  --shadow-overlay: 0 16px 48px #00000026, 0 2px 8px #00000014;
+
+  color-scheme: light;
+}
+
+:root {
+  --r-sm: 5px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --header-h: 55px;
+  --font: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 160ms;
+}
+
+:root[data-reduce-motion='true'] {
+  --dur: 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur: 0ms;
+  }
+}

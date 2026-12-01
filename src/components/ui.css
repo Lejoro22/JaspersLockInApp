@@ -1,0 +1,253 @@
+.goal-dot {
+  display: inline-block;
+  border-radius: 50%;
+  flex: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--elevated);
+  color: var(--ink-2);
+  font-size: 10px;
+  white-space: nowrap;
+  max-width: 180px;
+  overflow: hidden;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.chip span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chip:hover {
+  color: var(--ink);
+}
+.chip-bordered {
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  height: 26px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  gap: 2px;
+}
+.segmented button {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 5px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.segmented-sm button {
+  height: 22px;
+  padding: 0 7px;
+  font-size: 11px;
+}
+.segmented button:hover {
+  color: var(--ink);
+}
+.segmented button.active {
+  background: var(--elevated);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.toggle {
+  width: 32px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--elevated);
+  border: 1px solid var(--line-strong);
+  position: relative;
+  transition: background var(--dur) var(--ease);
+  flex: none;
+}
+.toggle span {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  transition: transform var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.toggle.on {
+  background: var(--accent);
+  border-color: transparent;
+}
+.toggle.on span {
+  transform: translateX(14px);
+  background: var(--accent-fg);
+}
+
+.progress {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--elevated);
+  overflow: hidden;
+  flex: none;
+}
+.progress > div {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+  transition: width 400ms var(--ease);
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 10vh 16px 16px;
+  animation: fade-in var(--dur) var(--ease);
+  overflow-y: auto;
+}
+.dialog {
+  max-width: 100%;
+  background: var(--overlay);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-overlay);
+  animation: pop-in var(--dur) var(--ease);
+}
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px 6px;
+}
+.dialog-title {
+  font-size: 15px;
+  font-weight: 500;
+  margin: 0;
+}
+.dialog-body {
+  padding: 10px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.floating {
+  position: fixed;
+  z-index: 120;
+  background: var(--overlay);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-overlay);
+  animation: pop-in var(--dur) var(--ease);
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+}
+
+.menu {
+  padding: 4px;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 6px;
+  text-align: left;
+  color: var(--ink);
+  font-size: 13px;
+}
+.menu-item:hover {
+  background: var(--elevated);
+}
+.menu-item.danger {
+  color: var(--neg);
+}
+.menu-item-label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.menu-sep {
+  height: 1px;
+  background: var(--line);
+  margin: 4px 0;
+}
+.menu-heading {
+  font-size: 10.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.085em;
+  color: var(--ink-4);
+  padding: 8px 8px 4px;
+}
+
+.saved-indicator {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--ink-4);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 16px;
+  color: var(--ink-3);
+  text-align: center;
+}
+.empty-title {
+  color: var(--ink);
+  font-size: 14px;
+}
+.empty-sub {
+  font-size: 12px;
+  color: var(--ink-4);
+  max-width: 320px;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}

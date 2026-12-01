@@ -1,0 +1,318 @@
+/* Rich-Text-Editor: rahmenlos, Toolbar erscheint bei Hover/Fokus */
+.rt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: var(--r-md);
+}
+
+.rt-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  height: 32px;
+  padding: 0 2px;
+  margin-left: -4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease);
+}
+.rt-toolbar::-webkit-scrollbar {
+  display: none;
+}
+.rt:hover .rt-toolbar,
+.rt:focus-within .rt-toolbar,
+.rt-expanded .rt-toolbar {
+  opacity: 1;
+  pointer-events: auto;
+}
+/* Touch-Geräte haben kein Hover → Toolbar dezent immer zeigen */
+@media (hover: none) {
+  .rt-toolbar {
+    opacity: 0.7;
+    pointer-events: auto;
+  }
+}
+
+.rt-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-sm);
+  color: var(--ink-4);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.rt-btn:hover {
+  background: var(--elevated);
+  color: var(--ink);
+}
+.rt-btn.active {
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+.rt-block {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.rt-block:hover {
+  background: var(--elevated);
+  color: var(--ink);
+}
+.rt-sep {
+  flex: none;
+  width: 1px;
+  height: 14px;
+  margin: 0 4px;
+  background: var(--line-strong);
+}
+.rt-spacer {
+  flex: 1;
+  min-width: 8px;
+}
+
+.rt-menu-h1 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.rt-menu-h2 {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.rt-menu-h3 {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.rt-menu-quote {
+  font-style: italic;
+  color: var(--ink-2);
+}
+.rt-menu-code {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.rt-link {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+}
+.rt-link .input {
+  height: 30px;
+}
+
+/* ---------- Inhalt ---------- */
+.rt-body {
+  position: relative;
+  cursor: text;
+  min-height: 60px;
+}
+.rt-placeholder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--ink-4);
+  opacity: 0.75;
+  pointer-events: none;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.rt .tiptap {
+  outline: none;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+  word-wrap: break-word;
+  min-height: 60px;
+}
+.rt .tiptap > * + * {
+  margin-top: 0.55em;
+}
+.rt .tiptap p {
+  margin: 0;
+}
+.rt .tiptap h1,
+.rt .tiptap h2,
+.rt .tiptap h3 {
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  margin: 1.1em 0 0.2em;
+}
+.rt .tiptap > :first-child {
+  margin-top: 0;
+}
+.rt .tiptap h1 {
+  font-size: 22px;
+}
+.rt .tiptap h2 {
+  font-size: 18px;
+}
+.rt .tiptap h3 {
+  font-size: 15px;
+}
+.rt .tiptap strong {
+  font-weight: 600;
+}
+.rt .tiptap a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-line);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.rt .tiptap code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--elevated);
+  border: 1px solid var(--line);
+}
+.rt .tiptap pre {
+  margin: 0.8em 0;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  overflow-x: auto;
+}
+.rt .tiptap pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.rt .tiptap blockquote {
+  margin: 0.8em 0;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid var(--accent-line);
+  color: var(--ink-2);
+}
+.rt .tiptap ul,
+.rt .tiptap ol {
+  margin: 0.4em 0;
+  padding-left: 1.4em;
+}
+.rt .tiptap li > p {
+  margin: 0;
+}
+.rt .tiptap li::marker {
+  color: var(--ink-4);
+}
+.rt .tiptap hr {
+  border: 0;
+  height: 1px;
+  background: var(--line-strong);
+  margin: 1.2em 0;
+}
+.rt .tiptap hr.ProseMirror-selectednode {
+  background: var(--accent-line);
+}
+/* Checkliste */
+.rt .tiptap ul[data-type='taskList'] {
+  list-style: none;
+  padding-left: 2px;
+}
+.rt .tiptap ul[data-type='taskList'] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.rt .tiptap ul[data-type='taskList'] li > label {
+  flex: none;
+  margin-top: 4px;
+  user-select: none;
+}
+.rt .tiptap ul[data-type='taskList'] li > div {
+  flex: 1;
+  min-width: 0;
+}
+.rt .tiptap ul[data-type='taskList'] input[type='checkbox'] {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border-radius: 4px;
+  border: 1.5px solid var(--ink-4);
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.rt .tiptap ul[data-type='taskList'] input[type='checkbox']:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.rt .tiptap ul[data-type='taskList'] input[type='checkbox']:checked::after {
+  content: '';
+  width: 7px;
+  height: 4px;
+  border-left: 1.5px solid var(--accent-fg);
+  border-bottom: 1.5px solid var(--accent-fg);
+  transform: translateY(-1px) rotate(-45deg);
+}
+.rt .tiptap ul[data-type='taskList'] li[data-checked='true'] > div {
+  color: var(--ink-4);
+  text-decoration: line-through;
+}
+
+/* ---------- Erweitert (groß, wie ein Dialog) ---------- */
+.rt-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 109;
+  background: var(--scrim);
+  animation: fade-in var(--dur) var(--ease);
+}
+.rt-expanded {
+  position: fixed;
+  z-index: 110;
+  top: 6vh;
+  bottom: 6vh;
+  left: 50%;
+  width: min(760px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  padding: 14px 22px 22px;
+  background: var(--overlay);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-overlay);
+  text-align: left;
+}
+.rt-expanded .rt-toolbar {
+  margin: 0 -8px 8px;
+  padding-bottom: 8px;
+  height: 40px;
+  border-bottom: 1px solid var(--line);
+}
+.rt-expanded .rt-body {
+  flex: 1;
+  overflow-y: auto;
+}
+.rt-expanded .tiptap {
+  min-height: 100%;
+  font-size: 15px;
+}
+@media (max-width: 720px) {
+  .rt-expanded {
+    top: 12px;
+    bottom: 12px;
+    padding: 10px 14px 16px;
+  }
+}

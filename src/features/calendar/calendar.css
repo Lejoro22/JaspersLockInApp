@@ -1,0 +1,500 @@
+/* Kalender – alle Klassen mit Präfix .cal- */
+.cal-page {
+  max-width: 1320px;
+  padding-bottom: 24px;
+}
+
+/* ---------- Kopf ---------- */
+.cal-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-bottom: 18px;
+}
+.cal-head .page-title {
+  margin-right: 6px;
+}
+.cal-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.cal-range {
+  font-size: 13px;
+  color: var(--ink-2);
+  min-width: 146px;
+  text-align: center;
+}
+.cal-goal {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cal-goal-text {
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.cal-goal-text strong {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ---------- Raster ---------- */
+.cal-grid {
+  --gutter: 52px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+.cal-dayhead {
+  display: grid;
+  grid-template-columns: var(--gutter) repeat(var(--cal-cols), 1fr);
+  border-bottom: 1px solid var(--line);
+}
+.cal-dayhead-cell {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 10px 10px 9px;
+  border-left: 1px solid var(--line-faint);
+  min-width: 0;
+}
+.cal-dayhead-cell.today {
+  background: var(--accent-dim);
+}
+.cal-wd {
+  font-size: 11px;
+  color: var(--ink-4);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.cal-dnum {
+  font-size: 15px;
+  color: var(--ink);
+}
+.cal-dayhead-cell.today .cal-dnum,
+.cal-dayhead-cell.today .cal-wd {
+  color: var(--accent);
+}
+.cal-dsum {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.cal-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Höhe = Fenster minus Kopfleiste, Seitenkopf und Hinweis */
+  height: calc(100dvh - var(--header-h) - 168px);
+  min-height: 360px;
+}
+.cal-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--gutter) 1fr;
+}
+.cal-axis {
+  position: relative;
+}
+.cal-hour {
+  position: absolute;
+  right: 8px;
+  transform: translateY(-50%);
+  font-size: 10.5px;
+  color: var(--ink-4);
+  white-space: nowrap;
+}
+.cal-days {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cal-cols), 1fr);
+  /* Stundenlinien als Hintergrund – spart 24 × 7 DOM-Elemente */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--line) 0,
+    var(--line) 1px,
+    transparent 1px,
+    transparent var(--hour-h)
+  );
+}
+.cal-col {
+  position: relative;
+  border-left: 1px solid var(--line-faint);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cal-col.today {
+  background: var(--accent-dim);
+}
+.cal-col.can-log {
+  cursor: crosshair;
+}
+/* vergangene Zeit: Raster leicht abgedunkelt (entspricht ~0,6 Deckkraft der Linien) */
+.cal-past {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  background: color-mix(in srgb, var(--canvas) 40%, transparent);
+  pointer-events: none;
+}
+
+/* ---------- Zeitblöcke ---------- */
+.cal-block {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  overflow: hidden;
+  text-align: left;
+  color: var(--ink);
+  border-left: 2px solid var(--c);
+  /* Schraffur: 12 % Grundfarbe + 34 % Streifen in Ziel-Farbe, diagonal */
+  background:
+    repeating-linear-gradient(
+      45deg,
+      color-mix(in srgb, var(--c) 34%, transparent) 0 3px,
+      transparent 3px 8px
+    ),
+    color-mix(in srgb, var(--c) 12%, var(--bg));
+  transition: filter var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.cal-block:hover {
+  filter: brightness(1.15);
+  box-shadow: var(--shadow-card-hover);
+  z-index: 2;
+}
+.cal-block.short {
+  padding-top: 1px;
+  padding-bottom: 1px;
+  justify-content: center;
+}
+.cal-block.cont-before {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.cal-block.cont-after {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.cal-block.running {
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.cal-block-title {
+  font-size: 11.5px;
+  line-height: 1.3;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #0006;
+}
+.cal-block.short .cal-block-title {
+  font-size: 10.5px;
+}
+.cal-block-time {
+  font-size: 10px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Auswahl beim Ziehen */
+.cal-drag {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  z-index: 3;
+  border-radius: 5px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-line);
+  pointer-events: none;
+  padding: 3px 6px;
+  font-size: 10.5px;
+  color: var(--accent);
+  overflow: hidden;
+}
+
+/* Jetzt-Linie über alle Tage */
+.cal-now {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1.5px solid var(--accent);
+  z-index: 4;
+  pointer-events: none;
+}
+.cal-now-dot {
+  position: absolute;
+  top: -4.75px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.cal-hint {
+  margin: 10px 2px 0;
+}
+
+/* ---------- Handy: Tages-Umschalter ---------- */
+.cal-daytabs {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.cal-daytab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 0 5px;
+  border-radius: var(--r-md);
+  color: var(--ink-3);
+  border: 1px solid transparent;
+}
+.cal-daytab.today {
+  color: var(--accent);
+}
+.cal-daytab.on {
+  background: var(--surface);
+  border-color: var(--line-strong);
+}
+.cal-daytab-wd {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.cal-daytab-num {
+  font-size: 15px;
+  color: var(--ink);
+}
+.cal-daytab.today .cal-daytab-num {
+  color: var(--accent);
+}
+.cal-daytab-sum {
+  font-size: 10px;
+  color: var(--ink-4);
+}
+
+@media (max-width: 720px) {
+  .cal-page {
+    padding-bottom: 80px;
+  }
+  .cal-head {
+    gap: 8px;
+  }
+  .cal-head .page-title {
+    width: 100%;
+  }
+  .cal-goal {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+  .cal-grid {
+    --gutter: 44px;
+  }
+  .cal-scroll {
+    height: calc(100dvh - var(--header-h) - 290px);
+    min-height: 300px;
+  }
+  .cal-hint {
+    display: none;
+  }
+}
+
+/* ---------- Dialoge ---------- */
+.cal-fields {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 10px;
+}
+.cal-fields.multi {
+  grid-template-columns: 1.4fr 1fr;
+}
+.cal-fields .input[type='date'],
+.cal-fields .input[type='time'] {
+  padding: 0 10px;
+}
+.cal-running-end {
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+}
+.cal-error {
+  font-size: 12px;
+  color: var(--neg);
+  margin-top: -4px;
+}
+.cal-task-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.cal-task-row .cal-picker {
+  flex: 1;
+}
+.cal-open-task {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+}
+.cal-open-task:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.cal-goal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cal-goal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 12px;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.cal-goal-chip:hover {
+  color: var(--ink);
+}
+.cal-goal-chip.on {
+  background: var(--elevated);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.cal-edit-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cal-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.cal-check input {
+  accent-color: var(--accent);
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+.cal-duration {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.cal-duration strong {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-left: 4px;
+}
+.cal-delete {
+  margin-right: auto;
+  padding-left: 4px;
+}
+
+/* Aufgaben-Suche mit Dropdown */
+.cal-picker {
+  position: relative;
+}
+.cal-picker-field {
+  position: relative;
+}
+.cal-picker-field > svg {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-4);
+  pointer-events: none;
+}
+.cal-picker-field .input {
+  padding-left: 32px;
+}
+.cal-picker-list {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  padding: 4px;
+  background: var(--elevated);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-overlay);
+  max-height: 260px;
+  overflow-y: auto;
+}
+.cal-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  text-align: left;
+  font-size: 13px;
+}
+.cal-picker-item.hi {
+  background: var(--overlay);
+}
+.cal-picker-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cal-picker-title.done {
+  color: var(--ink-2);
+}
+.cal-picker-create {
+  color: var(--accent);
+}
+.cal-picker-create .meta {
+  color: var(--ink-4);
+}
+
+@media (max-width: 480px) {
+  .cal-fields,
+  .cal-fields.multi {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cal-fields .cal-field-date {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 480px) {
+  .cal-fields.multi .cal-field-date {
+    grid-column: auto;
+  }
+}

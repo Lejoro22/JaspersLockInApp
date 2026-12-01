@@ -1,0 +1,218 @@
+.app-shell {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.app-main {
+  flex: 1;
+  min-height: 0;
+}
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 20px;
+  padding-top: env(safe-area-inset-top);
+  box-sizing: content-box;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  transition: transform 240ms var(--ease), opacity 240ms var(--ease);
+}
+.app-header.hidden {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+.app-logo {
+  display: inline-flex;
+}
+.app-nav {
+  display: flex;
+  gap: 2px;
+}
+.nav-tab {
+  font-size: 13.5px;
+  color: var(--ink-3);
+  text-decoration: none;
+  padding: 6px 11px;
+  border-radius: 7px;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.nav-tab:hover {
+  color: var(--ink);
+}
+.nav-tab.active {
+  color: var(--ink);
+  background: var(--surface);
+  font-weight: 500;
+}
+.header-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.search-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 6px 0 10px;
+  width: 230px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-4);
+  font-size: 12.5px;
+}
+.search-trigger:hover {
+  border-color: var(--line-strong);
+}
+.search-label {
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--elevated);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.avatar-lg {
+  width: 36px;
+  height: 36px;
+  font-size: 14px;
+}
+.profile-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 12px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.mobile-nav {
+  display: none;
+}
+
+.toasts {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 8px 0 16px;
+  border-radius: 999px;
+  background: var(--toast-bg);
+  color: var(--toast-ink);
+  font-size: 13px;
+  box-shadow: var(--shadow-overlay);
+  animation: pop-in 180ms var(--ease);
+}
+.toast:not(:has(.toast-undo)) {
+  padding-right: 16px;
+}
+.toast-sep {
+  width: 1px;
+  height: 16px;
+  background: currentColor;
+  opacity: 0.2;
+}
+.toast-undo {
+  font-weight: 600;
+}
+.toast .kbd {
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+  border-color: currentColor;
+}
+
+@media (max-width: 900px) {
+  .search-label,
+  .search-trigger .kbd {
+    display: none;
+  }
+  .search-trigger {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+@media (max-width: 720px) {
+  .app-nav {
+    display: none;
+  }
+  .app-header {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .mobile-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .mobile-tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 0 6px;
+    font-size: 10px;
+    color: var(--ink-4);
+    text-decoration: none;
+  }
+  .mobile-tab.active {
+    color: var(--accent);
+  }
+  .toasts {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+.header-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.header-wrap.immersive .app-header {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+.header-wrap.immersive {
+  height: 0;
+}

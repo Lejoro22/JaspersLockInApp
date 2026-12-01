@@ -1,0 +1,979 @@
+/* Start-Seite + gemeinsame Aufgaben-Bausteine (TaskCard, AddTaskInput, Popover, Zeitleiste).
+   Klassen: .start-* (Seite), .task-* (Karte/Popover), .add-task* (Eingabe), .tl-* (Zeitleiste), .rec* (Wiederholen) */
+
+/* ---------- Seite ---------- */
+.start-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.start-head-stats {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 3px;
+}
+.start-today {
+  font-size: 24px;
+  line-height: 1;
+}
+.start-week {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.start-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 40fr);
+  gap: 5%;
+  align-items: start;
+}
+.start-main {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  min-width: 0;
+}
+.start-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.start-section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+}
+.start-section-line {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+  margin-left: 4px;
+}
+.start-filter-btn {
+  position: relative;
+  width: 24px;
+  height: 24px;
+}
+.start-filter-btn.on {
+  color: var(--accent);
+}
+.start-filter-count {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  min-width: 13px;
+  height: 13px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 13px;
+  text-align: center;
+  padding: 0 3px;
+}
+.start-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.start-hint {
+  margin: 2px 2px 0;
+  font-size: 12px;
+  color: var(--ink-4);
+}
+.start-hint b {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.start-hint .kbd {
+  margin: 0 2px;
+}
+
+/* Hinweis, wenn noch keine Ziele existieren */
+.start-nogoals {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 16px 16px 18px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, var(--accent-dim), transparent 80%);
+}
+.start-nogoals > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.start-nogoals-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  flex: none;
+}
+.start-nogoals-title {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.start-nogoals-sub {
+  font-size: 12px;
+  color: var(--ink-4);
+  margin-top: 2px;
+}
+
+/* Gestapelte erledigte Aufgaben: hinter der obersten Karte schauen 1–2 "Lagen" hervor */
+.start-done {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+.start-stack {
+  position: relative;
+}
+.start-stack::before,
+.start-stack::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 100%;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  opacity: 0.55;
+  box-shadow: var(--shadow-card);
+}
+.start-stack.layers-1::before,
+.start-stack.layers-2::before {
+  bottom: -5px;
+  transform: scaleX(0.96);
+  z-index: 0;
+  opacity: 0.4;
+}
+.start-stack.layers-2::after {
+  bottom: -10px;
+  transform: scaleX(0.92);
+  z-index: -1;
+  opacity: 0.22;
+}
+.start-stack.layers-1::after {
+  display: none;
+}
+.start-stack > .task-card {
+  z-index: 1;
+}
+.start-stack + .start-stack-toggle {
+  margin-top: 8px;
+}
+.start-stack-toggle {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--ink-4);
+  padding: 3px 6px;
+  margin-left: -6px;
+  border-radius: var(--r-sm);
+}
+.start-stack-toggle:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.start-side {
+  position: sticky;
+  top: calc(var(--header-h) + 20px);
+  min-width: 0;
+}
+
+@media (max-width: 860px) {
+  .start-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+  }
+  .start-side {
+    position: static;
+  }
+  .start-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+}
+
+/* ---------- Drag & Drop ---------- */
+.sortable-task {
+  position: relative;
+  touch-action: manipulation;
+}
+.sortable-task.dragging {
+  z-index: 5;
+}
+.sortable-task.dragging .task-card {
+  box-shadow: var(--shadow-overlay);
+  background: var(--elevated);
+  cursor: grabbing;
+}
+
+/* ---------- Aufgabenkarte ---------- */
+.task-card {
+  --goal: var(--ink-4);
+  position: relative;
+  background: var(--surface);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-card);
+  padding: 10px 34px 9px 15px;
+  overflow: hidden;
+  transition: box-shadow var(--dur) var(--ease), background var(--dur) var(--ease), opacity var(--dur) var(--ease);
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* linker Ziel-Farbstreifen (3 px) */
+.task-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--goal);
+}
+.task-card:hover,
+.task-card.open {
+  box-shadow: var(--shadow-card-hover);
+}
+/* Laufender Timer: goldener Rahmen + leuchtende Linie an der Oberkante */
+.task-card.running {
+  box-shadow: inset 0 0 0 1px var(--accent-line), 0 0 0 1px var(--accent-dim), var(--shadow-card-hover);
+}
+.task-card.running::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  box-shadow: 0 0 10px 1px var(--accent);
+}
+.task-card.done {
+  opacity: 0.55;
+}
+.task-card.done .task-title {
+  text-decoration: line-through;
+  text-decoration-color: var(--ink-4);
+  color: var(--ink-2);
+}
+
+.task-title {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink);
+  cursor: text;
+  overflow-wrap: anywhere;
+  min-height: 18px;
+}
+.task-title-input {
+  display: block;
+  width: 100%;
+  font-size: 13px;
+  line-height: 1.4;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  caret-color: var(--accent);
+  box-shadow: 0 1px 0 var(--accent-line);
+}
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 7px;
+  min-width: 0;
+}
+.task-chip-wrap {
+  display: inline-flex;
+  min-width: 0;
+}
+.task-chip-wrap .chip {
+  max-width: 170px;
+}
+
+/* Abhaken-Kreis in Ziel-Farbe */
+.task-check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--goal);
+  display: grid;
+  place-items: center;
+  color: transparent;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.task-check:hover {
+  background: color-mix(in srgb, var(--goal) 22%, transparent);
+  color: var(--goal);
+}
+.task-check.checked {
+  background: var(--goal);
+  color: var(--bg);
+}
+
+.task-timer {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink-3);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.task-timer:hover {
+  background: var(--elevated);
+  color: var(--ink);
+}
+.task-timer.on {
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+.task-time {
+  font-size: 11px;
+  color: var(--ink-4);
+}
+.task-time.running {
+  color: var(--accent);
+}
+.task-overdue {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10.5px;
+  color: var(--neg);
+  white-space: nowrap;
+}
+.task-repeat {
+  display: inline-flex;
+  color: var(--ink-4);
+}
+
+.task-more {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 22px;
+  border-radius: var(--r-sm);
+  display: grid;
+  place-items: center;
+  color: var(--ink-3);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.task-card:hover .task-more,
+.task-card.open .task-more,
+.task-more:focus-visible {
+  opacity: 1;
+}
+.task-more:hover {
+  background: var(--elevated);
+  color: var(--ink);
+}
+/* Touch-Geräte haben kein Hover → "···" immer zeigen */
+@media (hover: none) {
+  .task-more {
+    opacity: 0.8;
+  }
+}
+
+.task-card.compact {
+  padding: 8px 28px 8px 12px;
+}
+.task-card.compact .task-title {
+  font-size: 12.5px;
+}
+.task-card.compact .task-row {
+  margin-top: 6px;
+  gap: 6px;
+}
+.task-card.compact .task-chip-wrap .chip {
+  max-width: 120px;
+}
+.task-card.compact .task-more {
+  top: 4px;
+  right: 3px;
+}
+
+/* ---------- Eingabefeld ---------- */
+.add-task {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 38px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: transparent;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.add-task:hover {
+  border-color: var(--line-strong);
+}
+.add-task.focused {
+  border-color: var(--accent-line);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+.add-task-plus {
+  position: absolute;
+  left: 11px;
+  color: var(--ink-4);
+  pointer-events: none;
+}
+.add-task-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  padding: 0 8px 0 32px;
+  font-size: 13px;
+  color: var(--ink);
+}
+.add-task-input::placeholder {
+  color: var(--ink-4);
+}
+.add-task-pos {
+  display: flex;
+  gap: 1px;
+  padding: 2px;
+  margin-right: 5px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.add-task-pos button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  color: var(--ink-4);
+}
+.add-task-pos button:hover {
+  color: var(--ink);
+}
+.add-task-pos button.active {
+  background: var(--elevated);
+  color: var(--ink);
+}
+.add-task.compact {
+  height: 32px;
+}
+.add-task.compact .add-task-input {
+  font-size: 12.5px;
+  padding-left: 28px;
+}
+.add-task.compact .add-task-plus {
+  left: 9px;
+}
+/* in schmalen Plan-Spalten erscheint der Umschalter erst beim Hover/Fokus */
+.add-task.compact .add-task-pos {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease);
+}
+.add-task.compact:hover .add-task-pos,
+.add-task.compact.focused .add-task-pos {
+  opacity: 1;
+  pointer-events: auto;
+}
+.add-task.compact .add-task-pos button {
+  height: 20px;
+  padding: 0 4px;
+}
+@media (hover: none) {
+  .add-task.compact .add-task-pos {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.add-task-menu .menu-item.hl {
+  background: var(--elevated);
+}
+.add-task-enter {
+  font-size: 11px;
+  color: var(--ink-4);
+}
+.add-task-nomatch {
+  padding: 6px 8px 8px;
+  font-size: 12px;
+  color: var(--ink-4);
+}
+
+/* ---------- Popover ---------- */
+.task-pop {
+  border-radius: var(--r-lg);
+}
+.task-pop-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.task-pop-title {
+  height: 36px;
+  font-size: 13.5px;
+  background: var(--bg);
+}
+.task-pop-field .field-label {
+  margin-bottom: 5px;
+  font-size: 10.5px;
+  color: var(--ink-4);
+}
+.task-pop-row {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 13px;
+  text-align: left;
+  transition: border-color var(--dur) var(--ease);
+}
+.task-pop-row:hover {
+  border-color: var(--line-strong);
+}
+.task-pop-row > svg {
+  color: var(--ink-3);
+  flex: none;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* natives Datumsfeld unsichtbar unter dem Button – liefert nur den Kalender-Picker */
+.task-pop-date-native {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  width: 100%;
+  border: 0;
+}
+.task-pop-goals {
+  display: flex;
+  flex-direction: column;
+  max-height: 172px;
+  overflow-y: auto;
+  margin: 0 -4px;
+}
+.task-pop-goal {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  text-align: left;
+  color: var(--ink);
+}
+.task-pop-goal:hover {
+  background: var(--elevated);
+}
+.task-pop-goal > svg {
+  color: var(--ink-2);
+}
+.task-pop-total {
+  font-size: 12px;
+  color: var(--ink-4);
+}
+.task-pop-total .tabular {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.task-pop-entries {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+.task-pop-entries li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 5px;
+}
+.task-pop-entries li:hover {
+  background: var(--elevated);
+}
+.task-pop-entries .when {
+  width: 76px;
+  flex: none;
+  color: var(--ink-4);
+}
+.task-pop-entries .range {
+  flex: 1;
+  color: var(--ink-2);
+}
+.task-pop-entries .dur {
+  color: var(--ink-4);
+}
+.task-pop-entry-del {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  color: var(--ink-4);
+  opacity: 0;
+}
+.task-pop-entries li:hover .task-pop-entry-del {
+  opacity: 1;
+}
+.task-pop-entry-del:hover {
+  color: var(--neg);
+}
+@media (hover: none) {
+  .task-pop-entry-del {
+    opacity: 1;
+  }
+}
+.task-pop-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  margin: 0 -12px -12px;
+  padding: 8px 12px 10px 6px;
+}
+.task-pop-delete {
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+/* ---------- Wiederholen-Dialog ---------- */
+.rec-interval {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rec-every {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.rec-stepper {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  overflow: hidden;
+}
+.rec-stepper button {
+  width: 28px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--ink-3);
+}
+.rec-stepper button:hover {
+  background: var(--elevated);
+  color: var(--ink);
+}
+.rec-stepper input {
+  width: 32px;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink);
+}
+.rec-two {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px;
+  align-items: end;
+}
+.rec-date,
+.rec-select {
+  height: 32px;
+  background: var(--bg);
+}
+.rec-date::-webkit-calendar-picker-indicator {
+  filter: invert(0.6);
+  cursor: pointer;
+}
+:root[data-theme='light'] .rec-date::-webkit-calendar-picker-indicator {
+  filter: none;
+}
+.rec-remove {
+  margin-right: auto;
+  padding-left: 4px;
+}
+@media (max-width: 480px) {
+  .rec-two {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Liste wiederkehrender Aufgaben ---------- */
+.reclist-body {
+  padding-top: 4px;
+}
+.reclist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.reclist-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.reclist-item:last-child {
+  border-bottom: 0;
+}
+.reclist-text {
+  flex: 1;
+  min-width: 0;
+}
+.reclist-title {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reclist-end {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.reclist-end:hover:not(:disabled) {
+  color: var(--neg);
+}
+
+/* ---------- Tages-Zeitleiste ---------- */
+.tl {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+}
+.tl-scroll {
+  height: calc(100vh - var(--header-h) - 150px);
+  min-height: 320px;
+  max-height: 760px;
+  overflow-y: auto;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overscroll-behavior: contain;
+}
+.tl-grid {
+  position: relative;
+}
+.tl-hour {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px solid var(--line-faint);
+}
+.tl-hour:first-child {
+  border-top: 0;
+}
+.tl-hour-label {
+  position: absolute;
+  left: 0;
+  width: 46px;
+  top: -7px;
+  text-align: right;
+  padding-right: 8px;
+  font-size: 10.5px;
+  color: var(--ink-4);
+  line-height: 14px;
+}
+/* Spur rechts neben den Stundenlabels; heutiger Tag mit goldbraunem Schleier */
+.tl-track {
+  position: absolute;
+  left: 52px;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--accent-dim) 55%, transparent);
+  border-left: 1px solid var(--line);
+}
+.tl-past {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  background: color-mix(in srgb, var(--bg) 35%, transparent);
+  pointer-events: none;
+}
+/* Erfasste Zeit: diagonal schraffiert – 12 % Grundfarbe, 34 % Streifen in Ziel-Farbe */
+.tl-block {
+  --c: var(--ink-4);
+  position: absolute;
+  left: 6px;
+  right: 26px;
+  border-radius: 4px;
+  border-left: 2px solid var(--c);
+  background-color: color-mix(in srgb, var(--c) 12%, transparent);
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--c) 34%, transparent) 0 5px,
+    transparent 5px 10px
+  );
+  overflow: hidden;
+  padding: 2px 6px;
+}
+.tl-block.thin {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.tl-block.running {
+  box-shadow: 0 0 0 1px var(--accent-line), 0 0 14px -2px var(--accent);
+  animation: tl-pulse 2.4s var(--ease) infinite;
+}
+@keyframes tl-pulse {
+  50% {
+    box-shadow: 0 0 0 1px var(--accent-line), 0 0 6px -2px var(--accent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-block.running {
+    animation: none;
+  }
+}
+:root[data-reduce-motion='true'] .tl-block.running {
+  animation: none;
+}
+.tl-block-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.tl-block-title {
+  font-size: 11px;
+  color: var(--ink);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px var(--bg);
+}
+.tl-block-time {
+  font-size: 10px;
+  color: var(--ink-2);
+}
+.tl-done {
+  --c: var(--ink-4);
+  position: absolute;
+  right: 5px;
+  width: 15px;
+  height: 15px;
+  margin-top: -7px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--c);
+  color: var(--bg);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+/* Jetzt-Linie: gold, mit Punkt am linken Ende */
+.tl-now {
+  position: absolute;
+  left: 52px;
+  right: 0;
+  height: 0;
+  border-top: 1.5px solid var(--accent);
+  z-index: 3;
+  pointer-events: none;
+}
+.tl-now-dot {
+  position: absolute;
+  left: -4px;
+  top: -4.75px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.tl-now-label {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: -8px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--accent-fg);
+  background: var(--accent);
+  border-radius: 4px;
+  padding: 1px 4px;
+  line-height: 13px;
+}
+@media (max-width: 860px) {
+  .tl-scroll {
+    height: 440px;
+    max-height: none;
+  }
+}
+/* Während der Wiederholen-Dialog offen ist, liegt das Popover unter dessen Abdunklung */
+.floating.task-pop.under {
+  z-index: 90;
+}

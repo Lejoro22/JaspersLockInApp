@@ -1,0 +1,78 @@
+// Reine Rechenfunktionen für Zeitauswertungen (ohne React) – gut testbar.
+import type { DateKey, Goal, ID, Task, TimeEntry } from './types';
+import { addDaysKey, fromKey } from './date';
+
+export const entryEndMs = (e: TimeEntry, nowMs: number) => (e.end ? new Date(e.end).getTime() : nowMs);
+export const entryDurationMs = (e: TimeEntry, nowMs = Date.now()) =>
+  Math.max(0, entryEndMs(e, nowMs) - new Date(e.start).getTime());
+
+/** Anteil (ms) eines Eintrags, der in [fromMs, toMs) liegt */
+export function overlapMs(e: TimeEntry, fromMs: number, toMs: number, nowMs = Date.now()): number {
+  const s = new Date(e.start).getTime();
+  const end = entryEndMs(e, nowMs);
+  return Math.max(0, Math.min(end, toMs) - Math.max(s, fromMs));
+}
+
+export const dayStartMs = (k: DateKey) => fromKey(k).getTime();
+export const dayEndMs = (k: DateKey) => fromKey(addDaysKey(k, 1)).getTime();
+
+export interface SumOptions {
+  /** nur Einträge mit Ziel (= "Ziel-Stunden") */
+  goalOnly?: boolean;
+  /** nur Einträge ohne Ziel (= "Sonstiges") */
+  otherOnly?: boolean;
+  goalId?: ID;
+  taskId?: ID;
+  nowMs?: number;
+}
+
+const live = (entries: TimeEntry[]) => entries.filter((e) => !e.deleted);
+
+/** Summe (ms) aller Einträge im Zeitraum [fromKey, toKeyExclusive) */
+export function sumRange(entries: TimeEntry[], from: DateKey, toExclusive: DateKey, o: SumOptions = {}): number {
+  const fromMs = dayStartMs(from);
+  const toMs = dayStartMs(toExclusive);
+  const nowMs = o.nowMs ?? Date.now();
+  let sum = 0;
+  for (const e of live(entries)) {
+    if (o.goalOnly && !e.goalId) continue;
+    if (o.otherOnly && e.goalId) continue;
+    if (o.goalId && e.goalId !== o.goalId) continue;
+    if (o.taskId && e.taskId !== o.taskId) continue;
+    sum += overlapMs(e, fromMs, toMs, nowMs);
+  }
+  return sum;
+}
+
+export const sumDay = (entries: TimeEntry[], day: DateKey, o: SumOptions = {}) =>
+  sumRange(entries, day, addDaysKey(day, 1), o);
+
+export const sumWeek = (entries: TimeEntry[], weekStartKey: DateKey, o: SumOptions = {}) =>
+  sumRange(entries, weekStartKey, addDaysKey(weekStartKey, 7), o);
+
+/** Gesamtzeit (ms) – alle Zeiten */
+export function sumAll(entries: TimeEntry[], o: SumOptions = {}): number {
+  const nowMs = o.nowMs ?? Date.now();
+  return live(entries)
+    .filter((e) => (!o.goalId || e.goalId === o.goalId) && (!o.taskId || e.taskId === o.taskId))
+    .filter((e) => (!o.goalOnly || e.goalId) && (!o.otherOnly || !e.goalId))
+    .reduce((acc, e) => acc + entryDurationMs(e, nowMs), 0);
+}
+
+/** Stunden je Ziel im Zeitraum, absteigend sortiert */
+export function byGoal(entries: TimeEntry[], goals: Goal[], from: DateKey, toExclusive: DateKey, nowMs = Date.now()) {
+  return goals
+    .map((g) => ({ goal: g, ms: sumRange(entries, from, toExclusive, { goalId: g.id, nowMs }) }))
+    .filter((x) => x.ms > 0)
+    .sort((a, b) => b.ms - a.ms);
+}
+
+/** Tagesweise Summen für eine Sparkline (letzte n Tage bis inkl. `endDay`) */
+export function dailySeries(entries: TimeEntry[], endDay: DateKey, n: number, o: SumOptions = {}): number[] {
+  return Array.from({ length: n }, (_, i) => sumDay(entries, addDaysKey(endDay, i - n + 1), o));
+}
+
+export const runningEntry = (entries: TimeEntry[]) => entries.find((e) => e.end === null && !e.deleted) ?? null;
+
+export const taskTotalMs = (entries: TimeEntry[], task: Task, nowMs = Date.now()) =>
+  sumAll(entries, { taskId: task.id, nowMs });

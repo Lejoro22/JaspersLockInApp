@@ -1,0 +1,196 @@
+/* Plan-Seite "Woche planen" – Klassen mit Präfix .plan- */
+.plan-page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--header-h));
+  min-height: 420px;
+  padding: 26px 0 0;
+}
+.plan-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 0 32px 18px;
+}
+.plan-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.plan-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.plan-month {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-right: 6px;
+  min-width: 112px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Horizontal scrollbarer Bereich mit allen Tagesspalten */
+.plan-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 32px 10px;
+  scroll-padding-left: 32px;
+  overscroll-behavior-x: contain;
+}
+.plan-board {
+  display: flex;
+  gap: 12px;
+  height: 100%;
+  width: max-content;
+  padding-right: 32px;
+}
+.plan-col {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  border-radius: var(--r-lg);
+  transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.plan-col.today {
+  background: linear-gradient(180deg, var(--accent-dim), transparent 240px);
+}
+.plan-col.over {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.plan-col-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 10px 10px 9px;
+  margin: 0 0 8px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+.plan-col-wd {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.plan-col-num {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.plan-col.past .plan-col-head {
+  opacity: 0.55;
+}
+.plan-col.today .plan-col-num,
+.plan-col.today .plan-col-wd {
+  color: var(--accent);
+}
+/* goldene Unterstreichung für heute */
+.plan-col.today .plan-col-head::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.plan-col-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 6px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.plan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* leere Liste bleibt als Ablagefläche erhalten */
+  min-height: 4px;
+}
+.plan-other {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.plan-other-toggle {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 6px 0 3px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.plan-other-toggle:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+.plan-other-toggle svg {
+  transition: transform var(--dur) var(--ease);
+}
+.plan-other-toggle.open svg {
+  transform: rotate(90deg);
+}
+.plan-other-count {
+  font-size: 11px;
+  color: var(--ink-4);
+}
+.plan-overlay {
+  cursor: grabbing;
+  transform: rotate(1.5deg);
+}
+.plan-overlay .task-card {
+  box-shadow: var(--shadow-overlay);
+  background: var(--elevated);
+}
+
+@media (max-width: 720px) {
+  .plan-page {
+    /* Platz für die untere Navigation */
+    height: calc(100dvh - var(--header-h) - 58px - env(safe-area-inset-bottom));
+    padding-top: 16px;
+  }
+  .plan-top {
+    padding: 0 16px 12px;
+    gap: 10px;
+  }
+  .plan-top .page-title {
+    font-size: 22px;
+  }
+  .plan-actions {
+    width: 100%;
+  }
+  .plan-month {
+    text-align: left;
+    margin-right: auto;
+    min-width: 0;
+  }
+  .plan-rec-label {
+    display: none;
+  }
+  .plan-scroll {
+    padding: 0 16px 8px;
+    scroll-padding-left: 16px;
+    scroll-snap-type: x proximity;
+  }
+  .plan-col {
+    max-width: 78vw;
+    scroll-snap-align: start;
+  }
+  .plan-board {
+    padding-right: 16px;
+  }
+}

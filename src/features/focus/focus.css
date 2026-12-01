@@ -1,0 +1,225 @@
+/* Fokus-Ansicht. Fest positioniert, damit nichts springt, wenn die Kopfleiste ausgeblendet wird. */
+.focus-page {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  background: var(--focus-bg);
+  padding: calc(var(--header-h) + env(safe-area-inset-top)) 16px 120px;
+}
+
+/* Leiste im immersiven Modus: ← Zurück | ● FOKUS · ZIEL */
+.focus-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-h);
+  padding: env(safe-area-inset-top) 20px 0;
+  box-sizing: content-box;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 400ms var(--ease);
+}
+.focus-page.is-immersive .focus-bar {
+  opacity: 1;
+  pointer-events: auto;
+}
+:root[data-reduce-motion='true'] .focus-bar {
+  transition: none;
+}
+.focus-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px 0 6px;
+  border-radius: var(--r-sm);
+  color: var(--ink-4);
+  font-size: 13px;
+}
+.focus-back:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+.focus-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  max-width: 60vw;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.focus-label-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-4);
+  flex: none;
+}
+.focus-label-dot.on {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+
+.focus-center {
+  max-width: 720px;
+  margin: 0 auto;
+  padding-top: max(40px, 11vh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.focus-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.focus-meta .chip {
+  cursor: default;
+  max-width: 260px;
+}
+.focus-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--ink-4);
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.focus-switch:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+.focus-title {
+  margin: 18px 0 0;
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.focus-timer {
+  margin-top: 14px;
+  font-size: 140px;
+  font-weight: 500;
+  letter-spacing: -3.5px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  color: var(--ink);
+}
+.focus-status {
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.focus-status.on {
+  color: var(--accent);
+}
+.focus-status.on::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: focus-pulse 1.6s ease-in-out infinite;
+}
+:root[data-reduce-motion='true'] .focus-status.on::before {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-status.on::before {
+    animation: none;
+  }
+}
+.focus-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 30px;
+}
+.focus-btn {
+  min-width: 140px;
+}
+.focus-keys {
+  display: flex;
+  gap: 16px;
+  margin-top: 18px;
+  font-size: 11px;
+  color: var(--ink-4);
+  opacity: 0.8;
+}
+.focus-keys span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.focus-notes {
+  width: 100%;
+  max-width: 620px;
+  margin-top: 54px;
+  text-align: left;
+}
+.focus-notes .rt-body,
+.focus-notes .tiptap {
+  min-height: 120px;
+}
+
+@keyframes focus-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (max-width: 720px) {
+  .focus-page {
+    padding-bottom: calc(110px + env(safe-area-inset-bottom));
+  }
+  .focus-bar {
+    padding-left: 10px;
+    padding-right: 16px;
+  }
+  .focus-center {
+    padding-top: 36px;
+  }
+  .focus-title {
+    font-size: 20px;
+  }
+  .focus-timer {
+    font-size: 88px;
+    letter-spacing: -2px;
+  }
+  .focus-actions {
+    width: 100%;
+  }
+  .focus-btn {
+    flex: 1;
+    min-width: 0;
+  }
+  .focus-keys {
+    display: none;
+  }
+  .focus-notes {
+    margin-top: 40px;
+  }
+}
