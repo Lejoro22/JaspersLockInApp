@@ -22,6 +22,11 @@ create table if not exists public.records (
 create index if not exists records_user_server_updated_idx
   on public.records (user_id, server_updated_at);
 
+-- Grundberechtigung für angemeldete Nutzer (neuere Supabase-Projekte vergeben sie
+-- für per SQL angelegte Tabellen nicht automatisch → sonst "permission denied", Code 42501).
+-- Welche Zeilen jemand sehen/ändern darf, regeln danach die Policies.
+grant select, insert, update, delete on table public.records to authenticated;
+
 -- Row Level Security: nur eigene Zeilen
 alter table public.records enable row level security;
 

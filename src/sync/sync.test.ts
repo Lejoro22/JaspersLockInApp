@@ -59,3 +59,9 @@ describe('describeError', () => {
     expect(msg).not.toContain('[object Object]');
   });
 });
+
+describe('describeError – fehlende Rechte', () => {
+  it('erkennt fehlendes GRANT', () => {
+    expect(describeError({ message: 'permission denied for table records', code: '42501' })).toContain('GRANT');
+  });
+});

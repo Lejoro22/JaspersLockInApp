@@ -313,7 +313,9 @@ function knownHint(code?: string, msg?: string): string | null {
   const m = msg ?? '';
   if (code === '42P01' || code === 'PGRST205' || /relation .*records.* does not exist|could not find the table/i.test(m))
     return 'Die Tabelle "records" fehlt – bitte supabase/schema.sql im SQL Editor ausführen.';
-  if (code === '42501' || /row-level security/i.test(m)) return 'Zugriff durch Row Level Security verweigert – Policies aus schema.sql fehlen.';
+  if (/permission denied for table/i.test(m))
+    return 'Der Datenbank fehlt die Grundberechtigung (GRANT) – supabase/schema.sql erneut komplett ausführen.';
+  if (code === '42501' || /row-level security/i.test(m)) return 'Zugriff durch Row Level Security verweigert – Policies aus schema.sql prüfen.';
   if (code === 'PGRST301' || /jwt/i.test(m)) return 'Anmeldung abgelaufen – bitte ab- und wieder anmelden.';
   if (code === '42703' || /column .* does not exist/i.test(m)) return 'Spalte fehlt – schema.sql erneut komplett ausführen.';
   return null;
