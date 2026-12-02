@@ -96,19 +96,35 @@ async function push() {
   const state = useStore.getState();
   const keys = [...dirty].slice(0, 500);
   const rows = keys.map((k) => rowFor(k, state)).filter((r): r is RemoteRow => r !== null);
-  if (rows.length) {
-    const { error } = await supabase.from('records').upsert(rows, { onConflict: 'user_id,kind,id' });
-    if (error) throw error;
+  // user_id explizit mitschicken (passt zum Konfliktschlüssel user_id,kind,id)
+  const payload = rows.map((r) => ({ ...r, user_id: userId }));
+  const failed = new Set<string>();
+  let firstError: unknown = null;
+  if (payload.length) {
+    const { error } = await supabase.from('records').upsert(payload, { onConflict: 'user_id,kind,id' });
+    if (error) {
+      // Paket abgelehnt → einzeln versuchen, damit ein fehlerhafter Datensatz nicht alles blockiert
+      for (const row of payload) {
+        const { error: e } = await supabase.from('records').upsert(row, { onConflict: 'user_id,kind,id' });
+        if (e) {
+          failed.add(`${row.kind}:${row.id}`);
+          firstError ??= Object.assign({}, e, { record: `${row.kind}:${row.id}` });
+        }
+      }
+      if (failed.size === payload.length) throw error; // alles scheitert → grundsätzliches Problem (z. B. Tabelle fehlt)
+    }
   }
-  // nur entfernen, was zwischendurch nicht erneut geändert wurde
+  // nur entfernen, was erfolgreich war und zwischendurch nicht erneut geändert wurde
   const after = useStore.getState();
   for (const k of keys) {
+    if (failed.has(k)) continue;
     const before = rowFor(k, state);
     const now = rowFor(k, after);
     if (!before || !now || before.updated_at === now.updated_at) dirty.delete(k);
   }
   saveMeta();
-  if (dirty.size) await push();
+  if (firstError) throw firstError;
+  if (dirty.size > failed.size) await push();
 }
 
 async function pull() {
@@ -150,12 +166,19 @@ export function syncNow(): Promise<void> {
     }
     setStatus({ phase: 'syncing', error: null });
     try {
-      await push();
+      // Auch wenn das Hochladen hakt: trotzdem herunterladen, damit Änderungen anderer Geräte ankommen
+      let pushError: unknown = null;
+      try {
+        await push();
+      } catch (e) {
+        pushError = e;
+      }
       await pull();
+      if (pushError) throw pushError;
       setStatus({ phase: 'synced', lastSyncedAt: Date.now(), error: null });
     } catch (err) {
       console.error('Sync fehlgeschlagen', err);
-      setStatus({ phase: navigator.onLine ? 'error' : 'offline', error: err instanceof Error ? err.message : String(err) });
+      setStatus({ phase: navigator.onLine ? 'error' : 'offline', error: describeError(err) });
     }
   })().finally(() => {
     running = null;
@@ -264,4 +287,34 @@ function translateAuthError(msg: string): string {
   if (/password should be at least/i.test(msg)) return 'Das Passwort muss mindestens 6 Zeichen haben.';
   if (/signups not allowed/i.test(msg)) return 'Neue Registrierungen sind deaktiviert.';
   return msg;
+}
+
+/**
+ * Supabase liefert Fehler als einfache Objekte ({ message, code, details, hint }),
+ * nicht als Error – String(obj) ergäbe nur "[object Object]". Daher hier lesbar machen.
+ */
+export function describeError(err: unknown): string {
+  if (typeof err === 'string') return err;
+  if (err && typeof err === 'object') {
+    const e = err as { message?: string; code?: string; details?: string; hint?: string; record?: string };
+    const parts = [e.message || 'Unbekannter Fehler'];
+    if (e.code) parts[0] += ` (Code ${e.code})`;
+    if (e.details) parts.push(e.details);
+    if (e.hint) parts.push(`Hinweis: ${e.hint}`);
+    if (e.record) parts.push(`Datensatz: ${e.record}`);
+    const hint = knownHint(e.code, e.message);
+    if (hint) parts.unshift(hint);
+    return parts.join(' · ');
+  }
+  return String(err);
+}
+
+function knownHint(code?: string, msg?: string): string | null {
+  const m = msg ?? '';
+  if (code === '42P01' || code === 'PGRST205' || /relation .*records.* does not exist|could not find the table/i.test(m))
+    return 'Die Tabelle "records" fehlt – bitte supabase/schema.sql im SQL Editor ausführen.';
+  if (code === '42501' || /row-level security/i.test(m)) return 'Zugriff durch Row Level Security verweigert – Policies aus schema.sql fehlen.';
+  if (code === 'PGRST301' || /jwt/i.test(m)) return 'Anmeldung abgelaufen – bitte ab- und wieder anmelden.';
+  if (code === '42703' || /column .* does not exist/i.test(m)) return 'Spalte fehlt – schema.sql erneut komplett ausführen.';
+  return null;
 }

@@ -49,3 +49,13 @@ describe('mergeRemote', () => {
     expect(t.deleted).toBe(true);
   });
 });
+
+import { describeError } from './sync';
+describe('describeError', () => {
+  it('macht Supabase-Fehlerobjekte lesbar', () => {
+    const msg = describeError({ message: 'relation "public.records" does not exist', code: '42P01' });
+    expect(msg).toContain('schema.sql');
+    expect(msg).toContain('42P01');
+    expect(msg).not.toContain('[object Object]');
+  });
+});
