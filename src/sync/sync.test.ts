@@ -48,6 +48,16 @@ describe('mergeRemote', () => {
     expect(t.title).toBe('Remote');
     expect(t.deleted).toBe(true);
   });
+
+  it('behält Geräte-Einstellungen (Größe, Planlayout) lokal', () => {
+    useStore.getState().updateSettings({ uiScale: 125, planLayout: 'wide' });
+    const remote = { ...useStore.getState().settings, uiScale: 100, planLayout: 'compact', displayName: 'Remote', updatedAt: '2999-01-01T00:00:00Z' };
+    useStore.getState().mergeRemote([{ kind: 'settings', id: 'settings', data: remote, updated_at: remote.updatedAt, deleted: false }]);
+    const s = useStore.getState().settings;
+    expect(s.displayName).toBe('Remote');
+    expect(s.uiScale).toBe(125);
+    expect(s.planLayout).toBe('wide');
+  });
 });
 
 import { describeError } from './sync';

@@ -367,7 +367,7 @@ function PreferencesSection() {
           <option value="auto">Automatisch · {tz}</option>
         </select>
       </Row>
-      <Row label="Planlayout" hint="Spaltenbreite im Wochenplan">
+      <Row label="Planlayout" hint="Spaltenbreite im Wochenplan · nur dieses Gerät">
         {narrow ? (
           <select className="input settings-select" value={s.planLayout} onChange={(e) => set('planLayout')(e.target.value as Settings['planLayout'])} aria-label="Planlayout">
             {PLAN_LAYOUTS.map((l) => (
@@ -380,7 +380,7 @@ function PreferencesSection() {
           <Segmented value={s.planLayout} onChange={set('planLayout')} options={PLAN_LAYOUTS} size="sm" />
         )}
       </Row>
-      <Row label="Oberflächengröße">
+      <Row label="Oberflächengröße" hint="Gilt nur für dieses Gerät">
         <Segmented
           value={s.uiScale}
           onChange={set('uiScale')}

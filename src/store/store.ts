@@ -50,6 +50,18 @@ export const defaultSettings = (): Settings => ({
   updatedAt: now(),
 });
 
+/** Einstellungen, die pro Gerät gelten und NICHT synchronisiert werden
+ *  (z. B. iPhone kleiner als Laptop). */
+export const DEVICE_SETTINGS = ['uiScale', 'planLayout'] as const satisfies readonly (keyof Settings)[];
+type DeviceKey = (typeof DEVICE_SETTINGS)[number];
+
+/** Gerätelokale Felder aus `local` übernehmen, alles andere aus `remote`. */
+export function keepDeviceSettings(remote: Settings, local: Settings): Settings {
+  const out = { ...remote };
+  for (const k of DEVICE_SETTINGS) (out as Record<DeviceKey, unknown>)[k] = local[k];
+  return out;
+}
+
 export const emptyData = (): DataState => ({
   goals: [],
   folders: [],
@@ -215,7 +227,7 @@ export const useStore = create<Store>()((set, get) => {
           timeEntries: mergeList(s.timeEntries, by('timeEntries') as TimeEntry[]),
           settings:
             remoteSettings && remoteSettings.updatedAt >= s.settings.updatedAt
-              ? { ...defaultSettings(), ...remoteSettings }
+              ? keepDeviceSettings({ ...defaultSettings(), ...remoteSettings }, s.settings)
               : s.settings,
         };
       }),
@@ -470,7 +482,13 @@ export const useStore = create<Store>()((set, get) => {
     },
 
     // ---------- Einstellungen ----------
-    updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch, updatedAt: now() } })),
+    updateSettings: (patch) =>
+      set((s) => {
+        // Nur Geräte-Einstellungen geändert → Zeitstempel nicht anheben (sonst würde der Abgleich
+        // die geteilten Einstellungen unnötig als "neuer" markieren).
+        const deviceOnly = Object.keys(patch).every((k) => (DEVICE_SETTINGS as readonly string[]).includes(k));
+        return { settings: { ...s.settings, ...patch, updatedAt: deviceOnly ? s.settings.updatedAt : now() } };
+      }),
 
     // ---------- Rückgängig ----------
     undo: () => {

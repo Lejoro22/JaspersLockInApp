@@ -10,8 +10,8 @@
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import { get, set } from 'idb-keyval';
 import { create } from 'zustand';
-import { useStore, type RemoteRow, type SyncKind } from '../store/store';
-import type { DataState } from '../lib/types';
+import { DEVICE_SETTINGS, useStore, type RemoteRow, type SyncKind } from '../store/store';
+import type { DataState, Settings } from '../lib/types';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -83,7 +83,12 @@ function rowFor(k: DirtyKey, s: DataState): Omit<RemoteRow, never> | null {
   const i = k.indexOf(':');
   const kind = k.slice(0, i) as SyncKind;
   const id = k.slice(i + 1);
-  if (kind === 'settings') return { kind, id, data: s.settings, updated_at: s.settings.updatedAt, deleted: false };
+  if (kind === 'settings') {
+    // Geräte-Einstellungen (Oberflächengröße, Planlayout) bleiben lokal
+    const data: Partial<Settings> = { ...s.settings };
+    for (const d of DEVICE_SETTINGS) delete data[d];
+    return { kind, id, data, updated_at: s.settings.updatedAt, deleted: false };
+  }
   const rec = (s[kind] as { id: string; updatedAt: string; deleted?: boolean }[]).find((r) => r.id === id);
   if (!rec) return null;
   const { deleted, ...data } = rec;
