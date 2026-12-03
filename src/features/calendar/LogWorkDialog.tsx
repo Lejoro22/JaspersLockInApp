@@ -8,6 +8,7 @@ import { Icon } from '../../components/Icon';
 import type { DateKey, ID } from '../../lib/types';
 import { TaskPicker, type TaskChoice } from './TaskPicker';
 import { combine } from './calUtil';
+import { PauseField } from './PauseField';
 
 export interface LogWorkInitial {
   date: DateKey;
@@ -23,6 +24,7 @@ export function LogWorkDialog({ initial, onClose }: { initial: LogWorkInitial; o
   const [date, setDate] = useState(initial.date);
   const [start, setStart] = useState(initial.start);
   const [end, setEnd] = useState(initial.end);
+  const [pauseMin, setPauseMin] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [goalAnchor, setGoalAnchor] = useState<HTMLElement | null>(null);
 
@@ -37,6 +39,7 @@ export function LogWorkDialog({ initial, onClose }: { initial: LogWorkInitial; o
     if (end === '00:00' && start !== '00:00') en = new Date(en.getTime() + 86_400_000);
     if (en <= s) return setError('Das Ende muss nach dem Beginn liegen.');
     if (en.getTime() > Date.now() + 60_000) return setError('Arbeit in der Zukunft kann nicht erfasst werden.');
+    if (pauseMin * 60_000 >= en.getTime() - s.getTime()) return setError('Die Pause ist länger als der Zeitraum.');
 
     const store = useStore.getState();
     let taskId = choice.taskId;
@@ -44,7 +47,7 @@ export function LogWorkDialog({ initial, onClose }: { initial: LogWorkInitial; o
       // neue Aufgabe gilt als erledigt – die Arbeit ist ja schon getan
       taskId = store.addTask({ title: choice.newTitle, goalId, date, doneAt: en.toISOString() });
     }
-    store.addEntry({ taskId, goalId, start: s.toISOString(), end: en.toISOString() });
+    store.addEntry({ taskId, goalId, start: s.toISOString(), end: en.toISOString(), ...(pauseMin > 0 && { pauseMin }) });
     useUI.getState().showToast('Arbeit erfasst');
     onClose();
   };
@@ -93,6 +96,7 @@ export function LogWorkDialog({ initial, onClose }: { initial: LogWorkInitial; o
               <input id="cal-log-end" className="input" type="time" value={end} onChange={(e) => setEnd(e.target.value)} />
             </div>
           </div>
+          <PauseField id="cal-log-pause" value={pauseMin} onChange={setPauseMin} />
           <div>
             <label className="field-label">Ziel</label>
             <GoalChip goal={goal} bordered onClick={(e) => setGoalAnchor(e.currentTarget)} />

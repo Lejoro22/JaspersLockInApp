@@ -79,6 +79,8 @@ export interface TimeEntry extends BaseRecord {
   start: ISO;
   /** null = Timer läuft gerade */
   end: ISO | null;
+  /** nachträglich eingetragene Pause in Minuten (wird von der Dauer abgezogen) */
+  pauseMin?: number;
 }
 
 export type ThemeSetting = 'dark' | 'light' | 'system';

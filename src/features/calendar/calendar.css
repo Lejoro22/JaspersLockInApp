@@ -497,3 +497,22 @@
     grid-column: auto;
   }
 }
+
+/* Pause-Eingabe (Minuten) */
+.cal-pause {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cal-pause-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.cal-pause-input .input {
+  width: 72px;
+  padding: 0 10px;
+}

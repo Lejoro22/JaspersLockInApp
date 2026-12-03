@@ -54,7 +54,7 @@ export function DayTimeline() {
         title: task?.title ?? goal?.title ?? 'Zeiteintrag',
         color: goal?.color ?? OTHER_COLOR,
         label: `${formatClock(new Date(s), settings.clockFormat)} – ${e.end ? formatClock(new Date(end), settings.clockFormat) : 'jetzt'}`,
-        dur: formatHours(end - s, settings.hourFormat),
+        dur: formatHours(overlapMs(e, from, to, now), settings.hourFormat),
       };
     });
 

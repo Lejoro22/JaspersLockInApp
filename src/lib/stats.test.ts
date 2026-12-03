@@ -138,3 +138,16 @@ describe('Rückblick-Erweiterungen', () => {
     expect(goalStreak(es, '2026-12-05', now)).toBe(0);
   });
 });
+
+import type { TimeEntry as TE } from './types';
+describe('Pause', () => {
+  const base = { id: 'p', createdAt: '', updatedAt: '', taskId: null, goalId: null } as const;
+  const e: TE = { ...base, start: '2026-12-01T10:00:00.000Z', end: '2026-12-01T11:00:00.000Z', pauseMin: 15 };
+  it('zieht die Pause von der Dauer ab', () => {
+    expect(entryDurationMs(e)).toBe(45 * 60_000);
+  });
+  it('verteilt die Pause anteilig auf Teilzeiträume', () => {
+    const from = new Date('2026-12-01T10:00:00.000Z').getTime();
+    expect(overlapMs(e, from, from + 30 * 60_000)).toBe(22.5 * 60_000);
+  });
+});

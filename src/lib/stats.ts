@@ -3,14 +3,23 @@ import type { DateKey, Goal, ID, Task, TimeEntry } from './types';
 import { addDaysKey, fromKey } from './date';
 
 export const entryEndMs = (e: TimeEntry, nowMs: number) => (e.end ? new Date(e.end).getTime() : nowMs);
-export const entryDurationMs = (e: TimeEntry, nowMs = Date.now()) =>
+/** Zeitspanne Beginn→Ende ohne Pausenabzug */
+export const entrySpanMs = (e: TimeEntry, nowMs = Date.now()) =>
   Math.max(0, entryEndMs(e, nowMs) - new Date(e.start).getTime());
 
-/** Anteil (ms) eines Eintrags, der in [fromMs, toMs) liegt */
+/** Netto-Arbeitszeit: Spanne minus eingetragene Pause */
+export const entryDurationMs = (e: TimeEntry, nowMs = Date.now()) =>
+  Math.max(0, entrySpanMs(e, nowMs) - (e.pauseMin ?? 0) * 60_000);
+
+/** Netto-Anteil (ms) eines Eintrags, der in [fromMs, toMs) liegt.
+ *  Die Pause wird anteilig verteilt (wir wissen nicht, wann genau sie war). */
 export function overlapMs(e: TimeEntry, fromMs: number, toMs: number, nowMs = Date.now()): number {
   const s = new Date(e.start).getTime();
   const end = entryEndMs(e, nowMs);
-  return Math.max(0, Math.min(end, toMs) - Math.max(s, fromMs));
+  const raw = Math.max(0, Math.min(end, toMs) - Math.max(s, fromMs));
+  if (!e.pauseMin || raw === 0) return raw;
+  const span = end - s;
+  return span > 0 ? raw * (entryDurationMs(e, nowMs) / span) : 0;
 }
 
 export const dayStartMs = (k: DateKey) => fromKey(k).getTime();

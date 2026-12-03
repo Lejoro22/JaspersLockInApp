@@ -1,4 +1,4 @@
-// Dialog "Zeiteintrag bearbeiten": Aufgabe, Ziel, Zeitraum ändern oder Eintrag löschen.
+// Dialog "Zeiteintrag bearbeiten": Aufgabe, Ziel, Zeitraum, Pause ändern oder Eintrag löschen.
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../../store/store';
@@ -11,6 +11,7 @@ import { useNow } from '../../lib/hooks';
 import type { ID, TimeEntry } from '../../lib/types';
 import { TaskPicker, type TaskChoice } from './TaskPicker';
 import { combine, dateKeyOf, hhmm } from './calUtil';
+import { PauseField } from './PauseField';
 
 export function EditEntryDialog({ entry, onClose }: { entry: TimeEntry; onClose: () => void }) {
   const navigate = useNavigate();
@@ -29,6 +30,7 @@ export function EditEntryDialog({ entry, onClose }: { entry: TimeEntry; onClose:
   const [endDate, setEndDate] = useState(dateKeyOf(e0));
   const [end, setEnd] = useState(hhmm(e0));
   const [multiDay, setMultiDay] = useState(dateKeyOf(s0) !== dateKeyOf(e0));
+  const [pauseMin, setPauseMin] = useState(entry.pauseMin ?? 0);
   const [error, setError] = useState<string | null>(null);
 
   // Ziel-Chips: aktive Ziele + ggf. das (abgeschlossene) Ziel des Eintrags
@@ -39,13 +41,15 @@ export function EditEntryDialog({ entry, onClose }: { entry: TimeEntry; onClose:
   // Zeitraum aus den Feldern berechnen (für Dauer-Anzeige und Speichern)
   const s = combine(date, start);
   const en = running ? new Date(nowMs) : combine(multiDay ? endDate : date, end);
-  const durationMs = s && en ? en.getTime() - s.getTime() : 0;
+  const spanMs = s && en ? en.getTime() - s.getTime() : 0;
+  const durationMs = spanMs - pauseMin * 60_000;
 
   const save = (ev: FormEvent) => {
     ev.preventDefault();
     if (!s || !en) return setError('Bitte Datum und Uhrzeiten angeben.');
     if (en <= s) return setError(running ? 'Der Beginn muss in der Vergangenheit liegen.' : 'Das Ende muss nach dem Beginn liegen.');
     if (!running && en.getTime() > Date.now() + 60_000) return setError('Das Ende darf nicht in der Zukunft liegen.');
+    if (pauseMin > 0 && durationMs <= 0) return setError('Die Pause ist länger als der Zeitraum.');
     const store = useStore.getState();
     let taskId = choice.taskId;
     if (!taskId && choice.newTitle) {
@@ -56,6 +60,7 @@ export function EditEntryDialog({ entry, onClose }: { entry: TimeEntry; onClose:
       goalId,
       start: s.toISOString(),
       end: running ? null : en.toISOString(),
+      pauseMin: pauseMin > 0 ? pauseMin : undefined,
     });
     useUI.getState().showToast('Zeiteintrag gespeichert');
     onClose();
@@ -164,6 +169,7 @@ export function EditEntryDialog({ entry, onClose }: { entry: TimeEntry; onClose:
               )}
             </div>
           </div>
+          <PauseField id="cal-edit-pause" value={pauseMin} onChange={setPauseMin} />
           <div className="cal-edit-meta">
             {!running && (
               <label className="cal-check">
@@ -179,7 +185,8 @@ export function EditEntryDialog({ entry, onClose }: { entry: TimeEntry; onClose:
               </label>
             )}
             <span className="cal-duration">
-              Dauer <strong className="tabular">{durationMs > 0 ? formatHours(durationMs, settings.hourFormat) : '–'}</strong>
+              {pauseMin > 0 ? 'Netto' : 'Dauer'}{' '}
+              <strong className="tabular">{durationMs > 0 ? formatHours(durationMs, settings.hourFormat) : '–'}</strong>
             </span>
           </div>
           {error && <div className="cal-error">{error}</div>}
