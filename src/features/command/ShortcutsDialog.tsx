@@ -36,6 +36,7 @@ const LEFT: Group[] = [
       { keys: [['F']], label: 'Fokusansicht' },
       { keys: [['Leertaste']], label: 'Starten / pausieren' },
       { keys: [[modKey, 'Enter']], label: 'Abschließen' },
+      { keys: [['M']], label: 'Lo-Fi-Musik an / aus' },
       { keys: [['Esc']], label: 'Zurück zum Start' },
     ],
   },

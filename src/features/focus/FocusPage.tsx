@@ -12,7 +12,9 @@ import { todayKey } from '../../lib/date';
 import { formatTimer } from '../../lib/format';
 import { focusDoneLine } from '../../lib/greetings';
 import { isTyping, modKey, useNow } from '../../lib/hooks';
+import { lofi } from '../../lib/lofi';
 import type { Goal, Task } from '../../lib/types';
+import { LofiControl } from './LofiControl';
 import './focus.css';
 
 /** Nach so vielen ms ohne Mausbewegung verschwindet die Navigation */
@@ -71,6 +73,9 @@ export function FocusPage() {
     };
   }, [setImmersive]);
 
+  // Die Musik gehört zur Fokus-Ansicht: beim Verlassen der Seite wird sie ausgeblendet
+  useEffect(() => () => lofi.stop(), []);
+
   // ---------- Aktionen ----------
   const toggle = useCallback(() => {
     if (task) useStore.getState().toggleTimer(task.id);
@@ -102,6 +107,9 @@ export function FocusPage() {
       } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
         complete();
+      } else if (e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        lofi.toggle();
       } else if (e.key === 'Escape') {
         e.preventDefault();
         navigate('/');
@@ -160,9 +168,13 @@ export function FocusPage() {
               <Icon name="check" size={16} strokeWidth={2} /> Abschließen
             </button>
           </div>
+          <LofiControl />
           <div className="focus-keys">
             <span>
               <Kbd>Leertaste</Kbd> {isRunning ? 'Pause' : 'Start'}
+            </span>
+            <span>
+              <Kbd>M</Kbd> Musik
             </span>
             <span>
               <Kbd>{modKey}+Enter</Kbd> Abschließen
@@ -205,6 +217,7 @@ function FocusDone({ hadTasks }: { hadTasks: boolean }) {
           <Icon name="calendar" size={14} /> Aufgabe für morgen planen
         </button>
       </div>
+      <LofiControl />
     </div>
   );
 }

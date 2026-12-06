@@ -14,6 +14,7 @@ Bewusste Entscheidungen, mit Jasper abgestimmt bzw. technisch begründet
 - Handy-Navigation unten, Kalender als Tagesansicht auf dem Handy (Erfassen per Antippen statt Ziehen)
 - Start zeigt auch überfällige offene Aufgaben vergangener Tage (rotbrauner Datums-Hinweis)
 - Eigenes Logo (Ring mit goldenem Fortschrittsbogen)
+- Fokus: Lo-Fi-Musik (Schalter + Lautstärke, Kürzel `M`). Wird live im Browser erzeugt (Web Audio, `src/lib/lofi.ts`), keine Audiodateien. Stoppt beim Verlassen der Fokus-Ansicht; die Lautstärke wird im Browser gemerkt
 
 ## Verhalten im Detail
 - Kürzel `D`/`W` verschieben ab dem Datum der Aufgabe (+1 / +7 Tage), nicht ab heute
