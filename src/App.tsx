@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Header, MobileNav } from './layout/Header';
 import { Toasts } from './layout/Toasts';
@@ -10,6 +10,8 @@ import { ShortcutsDialog } from './features/command/ShortcutsDialog';
 import { GlobalHotkeys } from './features/command/GlobalHotkeys';
 import { RecurringListDialog } from './features/start/RecurringListDialog';
 import { useMediaQuery } from './lib/hooks';
+import { hasWelcomed } from './lib/welcome';
+import { WelcomeScreen } from './features/welcome/WelcomeScreen';
 
 // Seiten werden erst beim ersten Öffnen geladen (kleinerer Start-Download)
 const PlanPage = lazy(() => import('./features/plan/PlanPage').then((m) => ({ default: m.PlanPage })));
@@ -39,6 +41,9 @@ function useAppearance() {
 export default function App() {
   useAppearance();
   const immersive = useUI((s) => s.immersive);
+  // Erster Start auf diesem Gerät: erst den Namen abfragen, dann die App zeigen
+  const [welcomed, setWelcomed] = useState(hasWelcomed);
+  if (!welcomed) return <WelcomeScreen onDone={() => setWelcomed(true)} />;
   return (
     <BrowserRouter>
       <div className="app-shell">

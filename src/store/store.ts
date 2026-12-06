@@ -35,7 +35,8 @@ export const OTHER_COLOR = '#8b8b93';
 const now = () => new Date().toISOString();
 
 export const defaultSettings = (): Settings => ({
-  displayName: 'Jasper',
+  // leer: den Namen fragt der Begrüßungsbildschirm beim ersten Öffnen ab
+  displayName: '',
   weeklyGoalHours: 20,
   hourFormat: 'decimal',
   clockFormat: '24',

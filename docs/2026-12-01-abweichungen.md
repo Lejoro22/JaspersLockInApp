@@ -14,6 +14,7 @@ Bewusste Entscheidungen, mit Jasper abgestimmt bzw. technisch begründet
 - Handy-Navigation unten, Kalender als Tagesansicht auf dem Handy (Erfassen per Antippen statt Ziehen)
 - Start zeigt auch überfällige offene Aufgaben vergangener Tage (rotbrauner Datums-Hinweis)
 - Eigenes Logo (Ring mit goldenem Fortschrittsbogen)
+- Begrüßungsbildschirm beim ersten Öffnen auf einem Gerät: fragt den Namen ab (oder „Ohne Namen fortfahren“). Der Standard-Name ist leer statt „Jasper“; ob der Bildschirm schon lief, merkt sich `localStorage` pro Gerät
 
 ## Verhalten im Detail
 - Kürzel `D`/`W` verschieben ab dem Datum der Aufgabe (+1 / +7 Tage), nicht ab heute
