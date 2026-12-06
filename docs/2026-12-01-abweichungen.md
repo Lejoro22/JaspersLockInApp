@@ -1,12 +1,12 @@
 # Abweichungen von der Spezifikation (Version 0.1.0)
 
-Bewusste Entscheidungen, mit Jasper abgestimmt bzw. technisch begründet.
+Bewusste Entscheidungen, mit Jasper abgestimmt bzw. technisch begründet
 
 ## Weggelassen (abgesprochen)
 - Konto, E-Mail, Abmelden, Login – Daten liegen lokal; kommt mit Supabase-Sync
 - Begleit-Apps (iPhone/Android) – stattdessen PWA („Zum Home-Bildschirm“)
 - Updates-Bereich, Hilfe & Feedback (inkl. `Ctrl+Shift+F`, Roadmap/Changelog-Links)
-- „Farben als Tags“, Sprache Englisch
+- „Farben als Tags“, Sprache Englisch 
 - Anzeigezeitzone: nur Anzeige der Browser-Zeitzone, nicht umstellbar
 
 ## Ergänzt
